@@ -28,6 +28,28 @@ struct ExportBuilderView: View {
                         destinationsSection
                     }
 
+                    if viewModel.capabilities.isPersonalTeamBuild {
+                        personalBuildBanner
+                    }
+
+                    if !viewModel.safetyGuidance.isEmpty {
+                        VStack(alignment: .leading, spacing: 4) {
+                            ForEach(viewModel.safetyGuidance, id: \.self) { msg in
+                                Text(msg)
+                                    .font(.footnote)
+                                    .foregroundStyle(.orange)
+                            }
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+
+                    if let budgetError = viewModel.budgetErrorMessage {
+                        Text(budgetError)
+                            .font(.footnote)
+                            .foregroundStyle(.red)
+                            .accessibilityLabel(budgetError)
+                    }
+
                     if !viewModel.validationErrors.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
                             ForEach(viewModel.validationErrors.map(\.localizedDescription), id: \.self) { msg in
@@ -61,7 +83,8 @@ struct ExportBuilderView: View {
                     destinations: $viewModel.destinations,
                     selectedIDs: $viewModel.request.destinationIDs,
                     // Staged: ephemeral export credentials are not written to Keychain.
-                    secretStore: viewModel.secretStore
+                    secretStore: viewModel.secretStore,
+                    capabilities: viewModel.capabilities
                 )
             }
             .sheet(item: $editingDestination) { dest in
@@ -76,6 +99,21 @@ struct ExportBuilderView: View {
                 if let report = viewModel.report {
                     ExportResultView(report: report)
                 }
+            }
+        }
+    }
+
+    private var personalBuildBanner: some View {
+        OHCard {
+            VStack(alignment: .leading, spacing: OHTheme.Spacing.sm) {
+                Text("Personal Team build")
+                    .font(.headline)
+                Text(viewModel.capabilities.signingExpiryGuidance)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Text("Share → Save to Files lets you choose iCloud Drive manually. Automatic app-managed iCloud is not available on a free Personal Team.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
         }
     }
@@ -113,7 +151,11 @@ struct ExportBuilderView: View {
             }
             .pickerStyle(.segmented)
 
-            if case .allDetected = viewModel.request.selection {
+            if viewModel.request.format == .gpx {
+                Text("GPX reads only workouts and their routes. It skips other selected data types.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else if case .allDetected = viewModel.request.selection {
                 Text("Exports every type OpenHealth supports (not limited to last coverage scan).")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -131,10 +173,12 @@ struct ExportBuilderView: View {
             Text("Routes contain precise location. Off by default. In “Choose data types,” routes export only when workouts or routes are selected.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Toggle("Include ECG waveforms", isOn: $viewModel.request.includeECGWaveforms)
-            Text("Waveforms increase size and sensitivity.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            if viewModel.request.format != .gpx {
+                Toggle("Include ECG waveforms", isOn: $viewModel.request.includeECGWaveforms)
+                Text(viewModel.request.format == .csv ? "CSV reports the number of waveform points, not the voltage values." : "Waveforms increase size and sensitivity.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -160,10 +204,12 @@ struct ExportBuilderView: View {
                 }
                 .buttonStyle(.plain)
             }
-            Toggle("Include sample metadata", isOn: $viewModel.request.includeMetadata)
-            Text("Metadata may contain device identifiers. Only enable when needed.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            if viewModel.request.format == .json {
+                Toggle("Include sample metadata", isOn: $viewModel.request.includeMetadata)
+                Text("Metadata may contain device identifiers. Only enable when needed.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 

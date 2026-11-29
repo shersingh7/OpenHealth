@@ -90,12 +90,16 @@ struct AutomationEditorView: View {
                             .frame(minHeight: OHTheme.minTapTarget)
                     }
 
-                    Toggle("Include metadata", isOn: $viewModel.automation.exportConfig.includeMetadata)
+                    if viewModel.automation.exportConfig.format == .json {
+                        Toggle("Include metadata", isOn: $viewModel.automation.exportConfig.includeMetadata)
+                    }
                     Toggle("Include workout routes", isOn: $viewModel.automation.exportConfig.includeWorkoutRoutes)
                     Text("Routes contain precise location. Off by default.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Toggle("Include ECG waveforms", isOn: $viewModel.automation.exportConfig.includeECGWaveforms)
+                    if viewModel.automation.exportConfig.format != .gpx {
+                        Toggle("Include ECG waveforms", isOn: $viewModel.automation.exportConfig.includeECGWaveforms)
+                    }
                 }
 
                 Section("Destinations") {
@@ -231,7 +235,8 @@ struct AutomationEditorView: View {
                         }
                     ),
                     // Staged store: parent Cancel discards without Keychain mutation.
-                    secretStore: viewModel.secretStore
+                    secretStore: viewModel.secretStore,
+                    capabilities: container.capabilities
                 )
             }
             .sheet(item: $editingDestination) { dest in
@@ -248,6 +253,7 @@ struct AutomationEditorView: View {
     }
 
     private var selectionLabel: String {
+        if viewModel.automation.exportConfig.format == .gpx { return "GPX reads only workouts and their routes." }
         switch viewModel.automation.exportConfig.selection {
         case .allDetected: return "Data scope: All supported types"
         case .explicit(let ids): return "Data scope: \(ids.count) types"

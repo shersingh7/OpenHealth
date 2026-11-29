@@ -29,6 +29,8 @@ jobs:
         run: swift package describe
       - name: Project references
         run: python3 Scripts/validate_project_references.py
+      - name: Signing variants
+        run: python3 Scripts/validate_signing_variants.py
       - name: Secret scan
         run: python3 Scripts/check_secrets.py
       - name: Plist lint
@@ -36,6 +38,7 @@ jobs:
           set -euo pipefail
           plutil -lint Resources/Info.plist
           plutil -lint Resources/OpenHealth.entitlements
+          plutil -lint Resources/OpenHealthPersonal.entitlements
           plutil -lint Resources/PrivacyInfo.xcprivacy
           plutil -lint OpenHealth.xcodeproj/project.pbxproj
       - name: Asset catalog JSON
@@ -107,23 +110,22 @@ jobs:
           fi
           SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
           files=()
-          if git ls-files --error-unmatch '*.swift' >/dev/null 2>&1; then
-            while IFS= read -r f; do
-              case "$f" in
-                Tests/*) continue ;;
-                *) files+=("$f") ;;
-              esac
-            done < <(git ls-files '*.swift')
-          else
-            while IFS= read -r f; do
-              files+=("$f")
-            done < <(find App Core Infrastructure DesignSystem Features -name '*.swift' | sort)
+          while IFS= read -r f; do
+            files+=("$f")
+          done < <(find App Core Infrastructure DesignSystem Features -name '*.swift' | sort)
+          if [[ ${#files[@]} -eq 0 ]]; then
+            echo "No production Swift files found" >&2
+            exit 1
           fi
           xcrun --sdk iphonesimulator swiftc -parse -sdk "$SDK" -target arm64-apple-ios17.0-simulator "${files[@]}"
 
   xcode:
     name: Xcode iOS Simulator build
     runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scheme: [OpenHealth, OpenHealthPersonal]
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode
@@ -140,7 +142,7 @@ jobs:
           set -euo pipefail
           xcodebuild \
             -project OpenHealth.xcodeproj \
-            -scheme OpenHealth \
+            -scheme "${{ matrix.scheme }}" \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
             build

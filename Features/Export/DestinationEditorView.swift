@@ -38,6 +38,11 @@ struct DestinationEditorView: View {
                         Text("Relative path only. No absolute paths or “..”.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                        if destination.kind == .iCloudDrive, !BuildCapabilities.current.canExecute(.iCloudDrive) {
+                            Text(BuildCapabilities.current.unavailabilityExplanation(for: .iCloudDrive) ?? "")
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                        }
                     }
                 case .restAPI:
                     Section("REST API") {

@@ -62,10 +62,14 @@ def main() -> int:
     # Entitlements must NOT be in Copy Bundle Resources
     if "OpenHealth.entitlements in Resources" in text:
         errors.append("OpenHealth.entitlements must not be in Copy Bundle Resources")
+    if "OpenHealthPersonal.entitlements in Resources" in text:
+        errors.append("OpenHealthPersonal.entitlements must not be in Copy Bundle Resources")
 
-    # Entitlements should be code-sign setting
+    # Entitlements should be code-sign settings for the matching configurations
     if "CODE_SIGN_ENTITLEMENTS = Resources/OpenHealth.entitlements" not in text:
-        errors.append("CODE_SIGN_ENTITLEMENTS must point to Resources/OpenHealth.entitlements")
+        errors.append("CODE_SIGN_ENTITLEMENTS must point to Resources/OpenHealth.entitlements for full builds")
+    if "CODE_SIGN_ENTITLEMENTS = Resources/OpenHealthPersonal.entitlements" not in text:
+        errors.append("CODE_SIGN_ENTITLEMENTS must point to Resources/OpenHealthPersonal.entitlements for personal builds")
 
     # No hard-coded development team
     if re.search(r"DEVELOPMENT_TEAM\s*=\s*[A-Z0-9]+;", text):

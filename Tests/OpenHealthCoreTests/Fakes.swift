@@ -8,7 +8,12 @@ actor FakeHealthDataSource: HealthDataSource {
     var snapshot: HealthDataSnapshot
     var coverage: DataCoverageSnapshot
     var fetchCallCount = 0
+    private(set) var lastQueryOptions: HealthQueryOptions?
     var shouldThrow: Error?
+    var fetchDelayNanoseconds: UInt64 = 0
+    private var fetchHold: CheckedContinuation<Void, Never>?
+    private var fetchStarted: CheckedContinuation<Void, Never>?
+    var holdFetchUntilReleased = false
 
     init(
         access: HealthAccessState = HealthAccessState(
@@ -44,8 +49,47 @@ actor FakeHealthDataSource: HealthDataSource {
 
     func fetchSnapshot(options: HealthQueryOptions) async throws -> HealthDataSnapshot {
         fetchCallCount += 1
+        lastQueryOptions = options
+        if let waiter = fetchStarted {
+            fetchStarted = nil
+            waiter.resume()
+        }
+        try Task.checkCancellation()
+        if fetchDelayNanoseconds > 0 {
+            try await Task.sleep(nanoseconds: fetchDelayNanoseconds)
+        }
+        if holdFetchUntilReleased {
+            await withTaskCancellationHandler {
+                await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
+                    if Task.isCancelled {
+                        cont.resume()
+                    } else {
+                        fetchHold = cont
+                    }
+                }
+            } onCancel: {
+                Task { await self.releaseFetch() }
+            }
+        }
+        try Task.checkCancellation()
         if let shouldThrow { throw shouldThrow }
         return snapshot
+    }
+
+    func waitUntilFetchStarts() async {
+        await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
+            if fetchCallCount > 0 {
+                cont.resume()
+            } else {
+                fetchStarted = cont
+            }
+        }
+    }
+
+    func releaseFetch() {
+        fetchHold?.resume()
+        fetchHold = nil
+        holdFetchUntilReleased = false
     }
 
     func scanCoverage(interval: DateInterval) async throws -> DataCoverageSnapshot {
@@ -84,12 +128,16 @@ actor FakeSecretStore: SecretStore {
 
 actor FakeHistoryRepository: ExportHistoryRepository {
     var entries: [ExportHistoryEntry] = []
+    var shouldFailAppend = false
 
     func loadRecent(limit: Int) async throws -> [ExportHistoryEntry] {
         Array(entries.suffix(limit).reversed())
     }
 
     func append(_ entry: ExportHistoryEntry) async throws {
+        if shouldFailAppend {
+            throw CocoaError(.fileWriteUnknown)
+        }
         entries.append(entry)
         if entries.count > 200 {
             entries.removeFirst(entries.count - 200)
@@ -101,12 +149,18 @@ actor FakeHistoryRepository: ExportHistoryRepository {
     }
 
     func count() async throws -> Int { entries.count }
+
+    func setFailAppend(_ value: Bool) {
+        shouldFailAppend = value
+    }
 }
 
 // MARK: - Fake Automation Repository
 
 actor FakeAutomationRepository: AutomationRepository {
     var items: [Automation] = []
+    var shouldFailUpdate = false
+    var updateCallCount = 0
 
     func loadAll() async throws -> [Automation] { items }
 
@@ -128,6 +182,22 @@ actor FakeAutomationRepository: AutomationRepository {
 
     func automation(id: UUID) async throws -> Automation? {
         items.first { $0.id == id }
+    }
+
+    func updateIfPresent(id: UUID, _ body: @Sendable (inout Automation) -> Void) async throws -> Bool {
+        updateCallCount += 1
+        if shouldFailUpdate {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        guard let idx = items.firstIndex(where: { $0.id == id }) else { return false }
+        var item = items[idx]
+        body(&item)
+        items[idx] = item
+        return true
+    }
+
+    func setFailUpdate(_ value: Bool) {
+        shouldFailUpdate = value
     }
 }
 
@@ -210,7 +280,168 @@ actor FakeSettingsStore: SettingsStore {
     }
 }
 
+// MARK: - Fake export runner / notifications
+
+actor SuspendableExportRunner: ExportRunning {
+    var runCount = 0
+    var lastRequest: ExportRequest?
+    var reports: [ExportReport] = []
+    var holdUntilReleased = true
+    private var hold: CheckedContinuation<Void, Never>?
+    private var started: CheckedContinuation<Void, Never>?
+
+    func run(
+        request: ExportRequest,
+        destinations: [ExportDestination],
+        automationID: UUID?,
+        automationName: String?,
+        progress: (@Sendable (ExportProgress) -> Void)?
+    ) async -> ExportReport {
+        runCount += 1
+        lastRequest = request
+        if let started {
+            self.started = nil
+            started.resume()
+        }
+        if holdUntilReleased {
+            await withTaskCancellationHandler {
+                await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
+                    if Task.isCancelled {
+                        cont.resume()
+                    } else {
+                        hold = cont
+                    }
+                }
+            } onCancel: {
+                Task { await self.release() }
+            }
+        }
+        if Task.isCancelled {
+            return ExportReport.cancelled(
+                exportID: request.id,
+                startedAt: TestFixtures.fixedNow,
+                completedAt: TestFixtures.fixedNow
+            )
+        }
+        if !reports.isEmpty {
+            let index = min(runCount - 1, reports.count - 1)
+            return reports[index]
+        }
+        return ExportReport(
+            exportID: request.id,
+            startedAt: TestFixtures.fixedNow,
+            completedAt: TestFixtures.fixedNow,
+            serializedRecordCount: 1,
+            artifactURL: nil,
+            destinationResults: [],
+            warnings: [],
+            outcome: .completeSuccess
+        )
+    }
+
+    func waitUntilStarted() async {
+        if runCount > 0 { return }
+        await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
+            started = cont
+        }
+    }
+
+    func release() {
+        hold?.resume()
+        hold = nil
+        holdUntilReleased = false
+    }
+}
+
+actor ImmediateExportRunner: ExportRunning {
+    var runCount = 0
+    var outcome: ExportOutcome = .completeSuccess
+    var errorDescription: String?
+
+    func run(
+        request: ExportRequest,
+        destinations: [ExportDestination],
+        automationID: UUID?,
+        automationName: String?,
+        progress: (@Sendable (ExportProgress) -> Void)?
+    ) async -> ExportReport {
+        runCount += 1
+        if Task.isCancelled {
+            return ExportReport.cancelled(
+                exportID: request.id,
+                startedAt: TestFixtures.fixedNow,
+                completedAt: TestFixtures.fixedNow
+            )
+        }
+        return ExportReport(
+            exportID: request.id,
+            startedAt: TestFixtures.fixedNow,
+            completedAt: TestFixtures.fixedNow,
+            serializedRecordCount: 1,
+            artifactURL: nil,
+            destinationResults: [],
+            warnings: [],
+            outcome: outcome,
+            errorDescription: errorDescription
+        )
+    }
+}
+
+struct FakeAutomationNotifier: AutomationNotifying, Sendable {
+    func notificationAuthorization() async -> AutomationNotificationAuthorization { .denied }
+    func postCompletion(automationName: String, success: Bool, recordCount: Int) {}
+}
+
+actor HoldableDestinationClient: ExportDestinationClient {
+    var callCount = 0
+    var holdUntilReleased = true
+    private var hold: CheckedContinuation<Void, Never>?
+    var outcome = DestinationDeliveryOutcome(success: true, finalURL: URL(fileURLWithPath: "/tmp/export"), bytesWritten: 10)
+
+    func deliver(_ request: DestinationDeliveryRequest) async throws -> DestinationDeliveryOutcome {
+        callCount += 1
+        if holdUntilReleased {
+            await withTaskCancellationHandler {
+                await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
+                    if Task.isCancelled {
+                        cont.resume()
+                    } else {
+                        hold = cont
+                    }
+                }
+            } onCancel: {
+                Task { await self.release() }
+            }
+        }
+        try Task.checkCancellation()
+        return outcome
+    }
+
+    func release() {
+        hold?.resume()
+        hold = nil
+        holdUntilReleased = false
+    }
+}
+
 // MARK: - Sample Fixtures
+
+final class ExpirationCapture: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value: UUID?
+
+    func set(_ id: UUID) {
+        lock.lock()
+        value = id
+        lock.unlock()
+    }
+
+    func get() -> UUID? {
+        lock.lock()
+        defer { lock.unlock() }
+        return value
+    }
+}
 
 enum TestFixtures {
     static let fixedNow = Date(timeIntervalSince1970: 1_704_067_200) // 2024-01-01 00:00:00 UTC

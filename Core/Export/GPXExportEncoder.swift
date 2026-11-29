@@ -13,39 +13,35 @@ public enum GPXExportEncoder {
         }
     }
 
-    /// Encodes workouts that have route points. Fails if no routes exist.
+    /// Encode only workouts with routes; retain the original file-encoder API.
     public static func encode(workouts: [WorkoutRecord], to url: URL, creator: String = "OpenHealth") throws {
-        let withRoutes = workouts.filter { ($0.routePoints?.isEmpty == false) }
-        guard !withRoutes.isEmpty else { throw Error.noRouteData }
+        _ = try writeTracks(workouts: workouts, to: url, creator: creator)
+    }
 
-        var xml = ""
-        xml += "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-        xml += "<gpx version=\"1.1\" creator=\"\(XMLSanitizer.escapeAttribute(creator))\" "
-        xml += "xmlns=\"http://www.topografix.com/GPX/1/1\">\n"
-
-        for workout in withRoutes {
-            let name = XMLSanitizer.escapeText(workout.activityType)
-            xml += "  <trk>\n"
-            xml += "    <name>\(name)</name>\n"
-            xml += "    <type>\(name)</type>\n"
-            xml += "    <trkseg>\n"
-            for point in workout.routePoints ?? [] {
-                let lat = String(format: "%.8f", point.latitude)
-                let lon = String(format: "%.8f", point.longitude)
-                xml += "      <trkpt lat=\"\(lat)\" lon=\"\(lon)\">\n"
-                if let alt = point.altitude {
-                    xml += "        <ele>\(String(format: "%.2f", alt))</ele>\n"
+    /// Return the number of published tracks, not the number of input workouts.
+    static func writeTracks(workouts: [WorkoutRecord], to url: URL, creator: String = "OpenHealth") throws -> Int {
+        try Task.checkCancellation()
+        guard let start = workouts.firstIndex(where: { $0.routePoints?.isEmpty == false }) else { throw Error.noRouteData }
+        return try BufferedArtifactWriter.withFile(at: url) { writer in
+            try writer.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
+            try writer.write("<gpx version=\"1.1\" creator=\"\(XMLSanitizer.escapeAttribute(creator))\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n")
+            var tracks = 0
+            for workout in workouts[start...] {
+                try Task.checkCancellation()
+                guard let points = workout.routePoints, !points.isEmpty else { continue }
+                let name = XMLSanitizer.escapeText(workout.activityType)
+                try writer.write("  <trk>\n    <name>\(name)</name>\n    <type>\(name)</type>\n    <trkseg>\n")
+                for point in points {
+                    let coordinates = String(format: "      <trkpt lat=\"%.8f\" lon=\"%.8f\">\n", point.latitude, point.longitude)
+                    let elevation = point.altitude.map { String(format: "        <ele>%.2f</ele>\n", $0) } ?? ""
+                    let timestamp = ExportDocument.iso8601Fractional.string(from: point.timestamp)
+                    try writer.write("\(coordinates)\(elevation)        <time>\(timestamp)</time>\n      </trkpt>\n")
                 }
-                xml += "        <time>\(ExportDocument.iso8601Fractional.string(from: point.timestamp))</time>\n"
-                xml += "      </trkpt>\n"
+                try writer.write("    </trkseg>\n  </trk>\n")
+                tracks += 1
             }
-            xml += "    </trkseg>\n"
-            xml += "  </trk>\n"
+            try writer.write("</gpx>\n")
+            return tracks
         }
-
-        xml += "</gpx>\n"
-
-        guard let data = xml.data(using: .utf8) else { throw Error.writeFailed }
-        try ProtectedFileIO.writeAtomically(data, to: url)
     }
 }

@@ -1,7 +1,7 @@
 import Foundation
 
 /// App-facing export pipeline wrapping the pure Core coordinator with live destinations.
-actor ExportPipeline {
+actor ExportPipeline: ExportRunning {
     private let coordinator: ExportPipelineCoordinator
     private let destinationClients: [ExportDestinationKind: any ExportDestinationClient]
     private let clock: any Clock
@@ -22,11 +22,13 @@ actor ExportPipeline {
         historyRepository: any ExportHistoryRepository,
         clock: any Clock = SystemClock(),
         appVersion: String,
-        allowLoopbackHTTP: Bool = false
+        allowLoopbackHTTP: Bool = false,
+        capabilities: BuildCapabilities = .full,
+        safetyPolicy: ExportSafetyPolicy = .default
     ) -> ExportPipeline {
         let clients: [ExportDestinationKind: any ExportDestinationClient] = [
             .localFiles: LocalFileDestination(),
-            .iCloudDrive: ICloudDestination(),
+            .iCloudDrive: ICloudDestination(capabilities: capabilities),
             .restAPI: RESTDestination(secretStore: secretStore, allowLoopbackHTTP: allowLoopbackHTTP)
         ]
         let coordinator = ExportPipelineCoordinator(
@@ -36,7 +38,9 @@ actor ExportPipeline {
             clock: clock,
             appVersion: appVersion,
             destinationClients: clients,
-            allowLoopbackHTTP: allowLoopbackHTTP
+            allowLoopbackHTTP: allowLoopbackHTTP,
+            capabilities: capabilities,
+            safetyPolicy: safetyPolicy
         )
         return ExportPipeline(coordinator: coordinator, destinationClients: clients, clock: clock)
     }

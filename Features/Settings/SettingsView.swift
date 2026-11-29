@@ -103,6 +103,15 @@ struct SettingsView: View {
                 Section {
                     LabeledContent("Version", value: viewModel.appVersion)
                     LabeledContent("Platforms", value: "iOS / iPadOS 17+")
+                    LabeledContent("Build", value: container.capabilities.displayName)
+                    if container.capabilities.isPersonalTeamBuild {
+                        Text(container.capabilities.signingExpiryGuidance)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Text(container.safetyPolicy.userFacingLimitSummary)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 } header: {
                     Text("Diagnostics")
                 }

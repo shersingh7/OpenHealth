@@ -10,7 +10,7 @@ Metrics whose canonical unit is `%` are exported on the conventional **0–100**
 
 ### Memory model (v1)
 
-The app builds a full `HealthDataSnapshot` and `ExportDocument` **in memory**, then encodes the entire document to a temporary file before delivery. v1 does **not** stream samples or guarantee bounded memory for large date ranges. Treat large “All Time” exports accordingly.
+The app collects the requested `HealthDataSnapshot` in memory, then writes JSON one section record at a time, CSV by row, and GPX by point. JSON file whitespace differs from the explicit in-memory pretty-printer; field names, types, array order, omitted optionals and timestamp encoding are unchanged. A single JSON record includes its nested route/voltage arrays. HealthKit input is **not paged**, and large “All Time” exports remain subject to budgets.
 
 ## Document root
 

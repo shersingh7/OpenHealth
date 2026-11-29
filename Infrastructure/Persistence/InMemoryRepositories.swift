@@ -25,6 +25,14 @@ actor InMemoryAutomationRepository: AutomationRepository {
     func automation(id: UUID) async throws -> Automation? {
         items.first { $0.id == id }
     }
+
+    func updateIfPresent(id: UUID, _ body: @Sendable (inout Automation) -> Void) async throws -> Bool {
+        guard let idx = items.firstIndex(where: { $0.id == id }) else { return false }
+        var item = items[idx]
+        body(&item)
+        items[idx] = item
+        return true
+    }
 }
 
 actor InMemoryExportHistoryRepository: ExportHistoryRepository {

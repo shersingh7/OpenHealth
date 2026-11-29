@@ -7,7 +7,7 @@ protocol NotificationClienting: Sendable {
     func postCompletion(automationName: String, success: Bool, recordCount: Int)
 }
 
-struct NotificationClient: NotificationClienting {
+struct NotificationClient: NotificationClienting, AutomationNotifying {
     func authorizationStatus() async -> UNAuthorizationStatus {
         await withCheckedContinuation { continuation in
             UNUserNotificationCenter.current().getNotificationSettings { settings in
@@ -36,5 +36,15 @@ struct NotificationClient: NotificationClienting {
             trigger: nil
         )
         UNUserNotificationCenter.current().add(request)
+    }
+
+    func notificationAuthorization() async -> AutomationNotificationAuthorization {
+        switch await authorizationStatus() {
+        case .authorized: return .authorized
+        case .provisional: return .provisional
+        case .denied: return .denied
+        case .notDetermined: return .notDetermined
+        default: return .other
+        }
     }
 }

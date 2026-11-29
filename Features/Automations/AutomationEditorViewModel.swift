@@ -134,13 +134,17 @@ final class AutomationEditorViewModel: ObservableObject {
         isRunningDraft = true
         defer { isRunningDraft = false }
         // Use a pipeline that reads staged secrets without committing them.
+        // Ownership goes through the coordinator so draft cannot overlap saved/due runs.
         let pipeline = container.makeExportPipeline(secretStore: secretStaging)
-        draftReport = await pipeline.run(
-            request: automation.exportConfig.asExportRequest(name: automation.name),
-            destinations: automation.exportConfig.destinations,
-            automationID: nil,
-            automationName: automation.name
-        )
+        do {
+            draftReport = try await container.automationCoordinator.runDraft(
+                name: automation.name,
+                config: automation.exportConfig,
+                runner: pipeline
+            )
+        } catch {
+            errors.append(error.localizedDescription)
+        }
     }
 
     func refreshNotificationStatus() async {

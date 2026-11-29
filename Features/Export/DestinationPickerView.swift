@@ -4,6 +4,7 @@ struct DestinationPickerView: View {
     @Binding var destinations: [ExportDestination]
     @Binding var selectedIDs: [UUID]
     let secretStore: any SecretStore
+    var capabilities: BuildCapabilities = .full
     @Environment(\.dismiss) private var dismiss
     @State private var editorDestination: ExportDestination?
     @State private var showEditor = false
@@ -39,33 +40,45 @@ struct DestinationPickerView: View {
 
                 Section("Add implemented destination") {
                     ForEach(ExportDestinationKind.implemented) { kind in
-                        Button {
-                            let draft: ExportDestination
-                            switch kind {
-                            case .localFiles:
-                                draft = ExportDestination(kind: .localFiles, config: .localFiles(folderPath: nil))
-                            case .iCloudDrive:
-                                draft = ExportDestination(kind: .iCloudDrive, config: .iCloudDrive(folderPath: nil))
-                            case .restAPI:
-                                draft = ExportDestination(
-                                    kind: .restAPI,
-                                    config: .restAPI(
-                                        endpoint: "https://",
-                                        method: .POST,
-                                        authMode: .none,
-                                        secretRef: nil,
-                                        apiKeyHeaderName: nil,
-                                        customHeaders: [:]
+                        if capabilities.isSelectable(kind) {
+                            Button {
+                                let draft: ExportDestination
+                                switch kind {
+                                case .localFiles:
+                                    draft = ExportDestination(kind: .localFiles, config: .localFiles(folderPath: nil))
+                                case .iCloudDrive:
+                                    draft = ExportDestination(kind: .iCloudDrive, config: .iCloudDrive(folderPath: nil))
+                                case .restAPI:
+                                    draft = ExportDestination(
+                                        kind: .restAPI,
+                                        config: .restAPI(
+                                            endpoint: "https://",
+                                            method: .POST,
+                                            authMode: .none,
+                                            secretRef: nil,
+                                            apiKeyHeaderName: nil,
+                                            customHeaders: [:]
+                                        )
                                     )
-                                )
-                            default:
-                                return
+                                default:
+                                    return
+                                }
+                                editorDestination = draft
+                                showEditor = true
+                            } label: {
+                                Label(kind.displayName, systemImage: kind.systemImage)
+                                    .frame(minHeight: OHTheme.minTapTarget)
                             }
-                            editorDestination = draft
-                            showEditor = true
-                        } label: {
-                            Label(kind.displayName, systemImage: kind.systemImage)
-                                .frame(minHeight: OHTheme.minTapTarget)
+                        } else if let explanation = capabilities.unavailabilityExplanation(for: kind) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Label(kind.displayName, systemImage: kind.systemImage)
+                                    .foregroundStyle(.secondary)
+                                Text(explanation)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .frame(minHeight: OHTheme.minTapTarget)
+                            .accessibilityElement(children: .combine)
                         }
                     }
                 }

@@ -6,19 +6,22 @@ public struct HealthQueryOptions: Sendable {
     public let includeMetadata: Bool
     public let includeWorkoutRoutes: Bool
     public let includeECGWaveforms: Bool
+    public let safetyPolicy: ExportSafetyPolicy
 
     public init(
         metricIDs: Set<String>,
         interval: DateInterval,
         includeMetadata: Bool,
         includeWorkoutRoutes: Bool,
-        includeECGWaveforms: Bool
+        includeECGWaveforms: Bool,
+        safetyPolicy: ExportSafetyPolicy = .default
     ) {
         self.metricIDs = metricIDs
         self.interval = interval
         self.includeMetadata = includeMetadata
         self.includeWorkoutRoutes = includeWorkoutRoutes
         self.includeECGWaveforms = includeECGWaveforms
+        self.safetyPolicy = safetyPolicy
     }
 }
 

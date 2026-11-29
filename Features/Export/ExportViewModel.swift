@@ -64,6 +64,20 @@ final class ExportViewModel: ObservableObject {
         return validationErrors.isEmpty
     }
 
+    var capabilities: BuildCapabilities { container.capabilities }
+    var safetyPolicy: ExportSafetyPolicy { container.safetyPolicy }
+
+    var safetyGuidance: [String] {
+        safetyPolicy.guidance(for: request)
+    }
+
+    var budgetErrorMessage: String? {
+        guard let report, report.outcome == .failure,
+              let message = report.errorDescription,
+              message.contains("budget") else { return nil }
+        return message
+    }
+
     var readySummary: String {
         let types: String
         switch request.selection {

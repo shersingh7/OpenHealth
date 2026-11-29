@@ -62,6 +62,8 @@ struct ExportResultView: View {
                         ShareLink(item: url) {
                             Label("Share export file", systemImage: "square.and.arrow.up")
                         }
+                    } footer: {
+                        Text("Share → Save to Files lets you choose iCloud Drive manually, including on a Personal Team build that cannot use the app-managed iCloud container.")
                     }
                 }
             }

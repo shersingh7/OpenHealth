@@ -14,6 +14,8 @@ final class AppContainer: ObservableObject {
     let notifications: any NotificationClienting
     let backgroundScheduler: any BackgroundTaskScheduling
     let clock: any Clock
+    let capabilities: BuildCapabilities
+    let safetyPolicy: ExportSafetyPolicy
 
     @Published var migrationMessage: String?
     @Published private(set) var didFinishLaunchSetup = false
@@ -34,6 +36,8 @@ final class AppContainer: ObservableObject {
         notifications: any NotificationClienting,
         backgroundScheduler: any BackgroundTaskScheduling,
         clock: any Clock,
+        capabilities: BuildCapabilities,
+        safetyPolicy: ExportSafetyPolicy,
         isUsingEphemeralStorage: Bool = false
     ) {
         self.healthDataSource = healthDataSource
@@ -46,6 +50,8 @@ final class AppContainer: ObservableObject {
         self.notifications = notifications
         self.backgroundScheduler = backgroundScheduler
         self.clock = clock
+        self.capabilities = capabilities
+        self.safetyPolicy = safetyPolicy
         self.isUsingEphemeralStorage = isUsingEphemeralStorage
         if isUsingEphemeralStorage {
             self.storageWarning = "Storage is unavailable. Automations and history will not persist until storage is restored."
@@ -61,6 +67,8 @@ final class AppContainer: ObservableObject {
         let settingsStore = UserDefaultsSettingsStore()
         let secretStore = KeychainSecretStore()
         let clock = SystemClock()
+        let capabilities = BuildCapabilities.current
+        let safetyPolicy = ExportSafetyPolicy.default
         let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
 
         #if DEBUG
@@ -92,13 +100,15 @@ final class AppContainer: ObservableObject {
             historyRepository: historyRepository,
             clock: clock,
             appVersion: appVersion,
-            allowLoopbackHTTP: allowLoopback
+            allowLoopbackHTTP: allowLoopback,
+            capabilities: capabilities,
+            safetyPolicy: safetyPolicy
         )
         let notifications = NotificationClient()
         let backgroundScheduler = BGTaskSchedulerClient()
         let coordinator = AutomationCoordinator(
             repository: automationRepository,
-            pipeline: exportPipeline,
+            runner: exportPipeline,
             scheduler: backgroundScheduler,
             notifications: notifications,
             settingsStore: settingsStore,
@@ -115,6 +125,8 @@ final class AppContainer: ObservableObject {
             notifications: notifications,
             backgroundScheduler: backgroundScheduler,
             clock: clock,
+            capabilities: capabilities,
+            safetyPolicy: safetyPolicy,
             isUsingEphemeralStorage: ephemeral
         )
         // Attach before any background launch can fire — do not rely on UI appear.
@@ -137,7 +149,9 @@ final class AppContainer: ObservableObject {
             historyRepository: historyRepository,
             clock: clock,
             appVersion: appVersion,
-            allowLoopbackHTTP: allowLoopback
+            allowLoopbackHTTP: allowLoopback,
+            capabilities: capabilities,
+            safetyPolicy: safetyPolicy
         )
     }
 

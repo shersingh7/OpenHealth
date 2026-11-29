@@ -46,7 +46,6 @@ final class LiveHealthDataSource: HealthDataSource, @unchecked Sendable {
             )
         }
 
-        // Swift async import of HKHealthStore.requestStatusForAuthorization(toShare:read:).
         do {
             let types = HealthMetricCatalog.allSupportedObjectTypes
             let status = try await healthStore.statusForAuthorizationRequest(toShare: [], read: types)
@@ -92,42 +91,48 @@ final class LiveHealthDataSource: HealthDataSource, @unchecked Sendable {
     func fetchSnapshot(options: HealthQueryOptions) async throws -> HealthDataSnapshot {
         var snapshot = HealthDataSnapshot()
         let interval = options.interval
+        let budget = ExportBudgetTracker(policy: options.safetyPolicy)
 
-        let quantityIDs = options.metricIDs.filter { HealthMetricCatalogCore.supportedQuantityIDs.contains($0) }
-        let categoryIDs = options.metricIDs.filter { HealthMetricCatalogCore.supportedCategoryIDs.contains($0) }
+        let quantityIDs = options.metricIDs.filter { HealthMetricCatalogCore.supportedQuantityIDs.contains($0) }.sorted()
+        let categoryIDs = options.metricIDs.filter { HealthMetricCatalogCore.supportedCategoryIDs.contains($0) }.sorted()
 
-        // Bounded concurrent quantity queries
-        let quantityResults = try await mapLimited(Array(quantityIDs), limit: queryConcurrencyLimit) { metricID in
+        // Serial budget-aware reads so concurrent per-metric caps cannot exceed the global cap.
+        for metricID in quantityIDs {
+            try Task.checkCancellation()
             let predicate = HKQuery.predicateForSamples(
                 withStart: interval.start,
                 end: interval.end,
                 options: .strictStartDate
             )
-            return try await self.fetchQuantity(metricID: metricID, predicate: predicate, includeMetadata: options.includeMetadata)
-        }
-        for result in quantityResults {
+            let result = try await fetchQuantity(
+                metricID: metricID,
+                predicate: predicate,
+                includeMetadata: options.includeMetadata,
+                budget: budget
+            )
             snapshot.quantityRecords.append(contentsOf: result.records)
             snapshot.warnings.append(contentsOf: result.warnings)
         }
 
-        try Task.checkCancellation()
-
-        let categoryResults = try await mapLimited(Array(categoryIDs), limit: queryConcurrencyLimit) { metricID in
+        for metricID in categoryIDs {
+            try Task.checkCancellation()
             let predicate = HKQuery.predicateForSamples(
                 withStart: interval.start,
                 end: interval.end,
                 options: .strictStartDate
             )
-            return try await self.fetchCategory(metricID: metricID, predicate: predicate, includeMetadata: options.includeMetadata)
-        }
-        for result in categoryResults {
+            let result = try await fetchCategory(
+                metricID: metricID,
+                predicate: predicate,
+                includeMetadata: options.includeMetadata,
+                budget: budget
+            )
             snapshot.categoryRecords.append(contentsOf: result.records)
             snapshot.warnings.append(contentsOf: result.warnings)
         }
 
         try Task.checkCancellation()
 
-        // Never force workouts/routes solely from includeWorkoutRoutes — selection must include them.
         let wantWorkouts = MetricSelectionResolver.shouldQueryWorkouts(metricIDs: options.metricIDs)
         let wantRoutes = MetricSelectionResolver.shouldIncludeRoutes(
             metricIDs: options.metricIDs,
@@ -140,13 +145,14 @@ final class LiveHealthDataSource: HealthDataSource, @unchecked Sendable {
         )
         if wantWorkouts {
             do {
-                let workouts = try await fetchWorkouts(predicate: predicate)
+                let workouts = try await fetchWorkouts(predicate: predicate, budget: budget)
+                try await budget.consumeRecords(workouts.count)
                 for workout in workouts {
                     try Task.checkCancellation()
                     var routePoints: [RoutePointRecord]?
                     if wantRoutes {
                         do {
-                            let points = try await routeReader.fetchRoutePoints(for: workout)
+                            let points = try await routeReader.fetchRoutePoints(for: workout, budget: budget)
                             if points.isEmpty {
                                 snapshot.warnings.append(ExportWarning(
                                     code: "no_route_data",
@@ -158,6 +164,8 @@ final class LiveHealthDataSource: HealthDataSource, @unchecked Sendable {
                                 routePoints = points
                             }
                         } catch {
+                            if CancellationDetection.isCancellation(error) { throw CancellationError() }
+                            if error is ExportSafetyError { throw error }
                             snapshot.warnings.append(ExportWarning(
                                 code: "route_query_failed",
                                 message: "Route query failed for a workout",
@@ -174,6 +182,8 @@ final class LiveHealthDataSource: HealthDataSource, @unchecked Sendable {
                     )
                 }
             } catch {
+                if CancellationDetection.isCancellation(error) { throw CancellationError() }
+                if error is ExportSafetyError { throw error }
                 snapshot.warnings.append(ExportWarning(
                     code: "workout_query_failed",
                     message: "Workout query failed",
@@ -189,11 +199,14 @@ final class LiveHealthDataSource: HealthDataSource, @unchecked Sendable {
                 let ecgs = try await fetchECGs(
                     predicate: predicate,
                     includeWaveforms: options.includeECGWaveforms,
-                    includeMetadata: options.includeMetadata
+                    includeMetadata: options.includeMetadata,
+                    budget: budget
                 )
                 snapshot.electrocardiograms.append(contentsOf: ecgs.records)
                 snapshot.warnings.append(contentsOf: ecgs.warnings)
             } catch {
+                if CancellationDetection.isCancellation(error) { throw CancellationError() }
+                if error is ExportSafetyError { throw error }
                 snapshot.warnings.append(ExportWarning(
                     code: "ecg_query_failed",
                     message: "ECG query failed",
@@ -207,8 +220,11 @@ final class LiveHealthDataSource: HealthDataSource, @unchecked Sendable {
         if options.metricIDs.contains(HealthMetricCatalogCore.activitySummariesID) {
             do {
                 let summaries = try await fetchActivitySummaries(interval: interval)
+                try await budget.consumeRecords(summaries.count)
                 snapshot.activitySummaries.append(contentsOf: summaries)
             } catch {
+                if CancellationDetection.isCancellation(error) { throw CancellationError() }
+                if error is ExportSafetyError { throw error }
                 snapshot.warnings.append(ExportWarning(
                     code: "activity_summary_failed",
                     message: "Activity summary query failed",
@@ -225,6 +241,7 @@ final class LiveHealthDataSource: HealthDataSource, @unchecked Sendable {
 
         let quantityIDs = Array(HealthMetricCatalogCore.supportedQuantityIDs)
         let results = try await mapLimited(quantityIDs, limit: queryConcurrencyLimit) { metricID -> String? in
+            try Task.checkCancellation()
             guard let type = HealthMetricCatalog.quantityType(for: metricID) else { return nil }
             let predicate = HKQuery.predicateForSamples(
                 withStart: interval.start,
@@ -238,6 +255,7 @@ final class LiveHealthDataSource: HealthDataSource, @unchecked Sendable {
 
         let categoryIDs = Array(HealthMetricCatalogCore.supportedCategoryIDs)
         let catResults = try await mapLimited(categoryIDs, limit: queryConcurrencyLimit) { metricID -> String? in
+            try Task.checkCancellation()
             guard let type = HealthMetricCatalog.categoryType(for: metricID) else { return nil }
             let predicate = HKQuery.predicateForSamples(
                 withStart: interval.start,
@@ -249,7 +267,7 @@ final class LiveHealthDataSource: HealthDataSource, @unchecked Sendable {
         }
         detected.formUnion(catResults.compactMap { $0 })
 
-        // Special types presence (best effort)
+        try Task.checkCancellation()
         let predicate = HKQuery.predicateForSamples(
             withStart: interval.start,
             end: interval.end,
@@ -278,7 +296,12 @@ final class LiveHealthDataSource: HealthDataSource, @unchecked Sendable {
         var warnings: [ExportWarning]
     }
 
-    private func fetchQuantity(metricID: String, predicate: NSPredicate, includeMetadata: Bool) async throws -> QuantityFetch {
+    private func fetchQuantity(
+        metricID: String,
+        predicate: NSPredicate,
+        includeMetadata: Bool,
+        budget: ExportBudgetTracker
+    ) async throws -> QuantityFetch {
         guard let type = HealthMetricCatalog.quantityType(for: metricID) else {
             return QuantityFetch(records: [], warnings: [
                 ExportWarning(code: "unsupported_type", message: "Unsupported quantity type", metricID: metricID)
@@ -290,80 +313,91 @@ final class LiveHealthDataSource: HealthDataSource, @unchecked Sendable {
             ])
         }
         do {
-            let samples: [HKQuantitySample] = try await withCheckedThrowingContinuation { continuation in
-                let query = HKSampleQuery(
+            let limit = await budget.sampleQueryLimit()
+            let samples: [HKQuantitySample] = try await HealthKitQueryExecutor.run(store: healthStore) { completion in
+                HKSampleQuery(
                     sampleType: type,
                     predicate: predicate,
-                    limit: HKObjectQueryNoLimit,
+                    limit: limit,
                     sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]
                 ) { _, samples, error in
                     if let error {
-                        continuation.resume(throwing: error)
+                        completion(.failure(error))
                         return
                     }
-                    continuation.resume(returning: (samples as? [HKQuantitySample]) ?? [])
+                    completion(.success((samples as? [HKQuantitySample]) ?? []))
                 }
-                healthStore.execute(query)
             }
+            try await budget.consumeRecords(samples.count)
             let records = samples.map {
                 HealthKitRecordMapper.quantityRecord(from: $0, metricID: metricID, unit: unit, includeMetadata: includeMetadata)
             }
             return QuantityFetch(records: records, warnings: [])
         } catch {
+            if CancellationDetection.isCancellation(error) { throw CancellationError() }
+            if error is ExportSafetyError { throw error }
             return QuantityFetch(records: [], warnings: [
                 ExportWarning(code: "query_failed", message: "Quantity query failed", metricID: metricID)
             ])
         }
     }
 
-    private func fetchCategory(metricID: String, predicate: NSPredicate, includeMetadata: Bool) async throws -> CategoryFetch {
+    private func fetchCategory(
+        metricID: String,
+        predicate: NSPredicate,
+        includeMetadata: Bool,
+        budget: ExportBudgetTracker
+    ) async throws -> CategoryFetch {
         guard let type = HealthMetricCatalog.categoryType(for: metricID) else {
             return CategoryFetch(records: [], warnings: [
                 ExportWarning(code: "unsupported_type", message: "Unsupported category type", metricID: metricID)
             ])
         }
         do {
-            let samples: [HKCategorySample] = try await withCheckedThrowingContinuation { continuation in
-                let query = HKSampleQuery(
+            let limit = await budget.sampleQueryLimit()
+            let samples: [HKCategorySample] = try await HealthKitQueryExecutor.run(store: healthStore) { completion in
+                HKSampleQuery(
                     sampleType: type,
                     predicate: predicate,
-                    limit: HKObjectQueryNoLimit,
+                    limit: limit,
                     sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]
                 ) { _, samples, error in
                     if let error {
-                        continuation.resume(throwing: error)
+                        completion(.failure(error))
                         return
                     }
-                    continuation.resume(returning: (samples as? [HKCategorySample]) ?? [])
+                    completion(.success((samples as? [HKCategorySample]) ?? []))
                 }
-                healthStore.execute(query)
             }
+            try await budget.consumeRecords(samples.count)
             let records = samples.map {
                 HealthKitRecordMapper.categoryRecord(from: $0, metricID: metricID, includeMetadata: includeMetadata)
             }
             return CategoryFetch(records: records, warnings: [])
         } catch {
+            if CancellationDetection.isCancellation(error) { throw CancellationError() }
+            if error is ExportSafetyError { throw error }
             return CategoryFetch(records: [], warnings: [
                 ExportWarning(code: "query_failed", message: "Category query failed", metricID: metricID)
             ])
         }
     }
 
-    private func fetchWorkouts(predicate: NSPredicate) async throws -> [HKWorkout] {
-        try await withCheckedThrowingContinuation { continuation in
-            let query = HKSampleQuery(
+    private func fetchWorkouts(predicate: NSPredicate, budget: ExportBudgetTracker) async throws -> [HKWorkout] {
+        let limit = await budget.sampleQueryLimit()
+        return try await HealthKitQueryExecutor.run(store: healthStore) { completion in
+            HKSampleQuery(
                 sampleType: HKObjectType.workoutType(),
                 predicate: predicate,
-                limit: HKObjectQueryNoLimit,
+                limit: limit,
                 sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]
             ) { _, samples, error in
                 if let error {
-                    continuation.resume(throwing: error)
+                    completion(.failure(error))
                     return
                 }
-                continuation.resume(returning: (samples as? [HKWorkout]) ?? [])
+                completion(.success((samples as? [HKWorkout]) ?? []))
             }
-            healthStore.execute(query)
         }
     }
 
@@ -372,22 +406,28 @@ final class LiveHealthDataSource: HealthDataSource, @unchecked Sendable {
         var warnings: [ExportWarning]
     }
 
-    private func fetchECGs(predicate: NSPredicate, includeWaveforms: Bool, includeMetadata: Bool) async throws -> ECGFetch {
-        let samples: [HKElectrocardiogram] = try await withCheckedThrowingContinuation { continuation in
-            let query = HKSampleQuery(
+    private func fetchECGs(
+        predicate: NSPredicate,
+        includeWaveforms: Bool,
+        includeMetadata: Bool,
+        budget: ExportBudgetTracker
+    ) async throws -> ECGFetch {
+        let limit = await budget.sampleQueryLimit()
+        let samples: [HKElectrocardiogram] = try await HealthKitQueryExecutor.run(store: healthStore) { completion in
+            HKSampleQuery(
                 sampleType: HKObjectType.electrocardiogramType(),
                 predicate: predicate,
-                limit: HKObjectQueryNoLimit,
+                limit: limit,
                 sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]
             ) { _, samples, error in
                 if let error {
-                    continuation.resume(throwing: error)
+                    completion(.failure(error))
                     return
                 }
-                continuation.resume(returning: (samples as? [HKElectrocardiogram]) ?? [])
+                completion(.success((samples as? [HKElectrocardiogram]) ?? []))
             }
-            healthStore.execute(query)
         }
+        try await budget.consumeRecords(samples.count)
 
         var records: [ECGRecord] = []
         var warnings: [ExportWarning] = []
@@ -396,8 +436,10 @@ final class LiveHealthDataSource: HealthDataSource, @unchecked Sendable {
             var voltagePoints: [ECGVoltagePoint]?
             if includeWaveforms {
                 do {
-                    voltagePoints = try await fetchECGVoltage(ecg)
+                    voltagePoints = try await fetchECGVoltage(ecg, budget: budget)
                 } catch {
+                    if CancellationDetection.isCancellation(error) { throw CancellationError() }
+                    if error is ExportSafetyError { throw error }
                     warnings.append(ExportWarning(
                         code: "ecg_waveform_failed",
                         message: "ECG metadata preserved; waveform unavailable",
@@ -423,32 +465,36 @@ final class LiveHealthDataSource: HealthDataSource, @unchecked Sendable {
         return ECGFetch(records: records, warnings: warnings)
     }
 
-    private func fetchECGVoltage(_ ecg: HKElectrocardiogram) async throws -> [ECGVoltagePoint] {
-        try await withCheckedThrowingContinuation { continuation in
-            let accumulator = ECGWaveformAccumulator()
-            let query = HKElectrocardiogramQuery(ecg) { _, result in
+    private func fetchECGVoltage(_ ecg: HKElectrocardiogram, budget: ExportBudgetTracker) async throws -> [ECGVoltagePoint] {
+        let allowance = await budget.remainingECGPointAllowance()
+        let state = CancellableQueryState<[ECGVoltagePoint]>()
+        let accumulator = ECGWaveformAccumulator(maxPoints: allowance, state: state)
+        let points: [ECGVoltagePoint] = try await HealthKitQueryExecutor.runStreaming(store: healthStore, state: state) { state in
+            HKElectrocardiogramQuery(ecg) { _, result in
+                guard state.isAcceptingUpdates() else { return }
                 switch result {
                 case .error(let error):
-                    if let completion = accumulator.finish(with: .failure(error)) {
-                        continuation.resume(with: completion)
-                    }
+                    state.complete(.failure(error))
                 case .measurement(let measurement):
                     if let value = measurement.quantity(for: .appleWatchSimilarToLeadI)?.doubleValue(for: .volt()) {
-                        accumulator.append(ECGVoltagePoint(
-                            timeSinceSampleStart: measurement.timeSinceSampleStart,
-                            voltage: value
-                        ))
+                        do {
+                            try accumulator.append(ECGVoltagePoint(
+                                timeSinceSampleStart: measurement.timeSinceSampleStart,
+                                voltage: value
+                            ))
+                        } catch {
+                            state.complete(.failure(error))
+                        }
                     }
                 case .done:
-                    if let completion = accumulator.finishSuccessfully() {
-                        continuation.resume(with: completion)
-                    }
+                    state.complete(.success(accumulator.snapshot()))
                 @unknown default:
                     break
                 }
             }
-            healthStore.execute(query)
         }
+        try await budget.consumeECGPoints(points.count)
+        return points
     }
 
     private func fetchActivitySummaries(interval: DateInterval) async throws -> [ActivitySummaryRecord] {
@@ -462,69 +508,76 @@ final class LiveHealthDataSource: HealthDataSource, @unchecked Sendable {
             end: endComps
         )
 
-        let summaries: [HKActivitySummary] = try await withCheckedThrowingContinuation { continuation in
-            let query = HKActivitySummaryQuery(predicate: predicate) { _, summaries, error in
+        let summaries: [HKActivitySummary] = try await HealthKitQueryExecutor.run(store: healthStore) { completion in
+            HKActivitySummaryQuery(predicate: predicate) { _, summaries, error in
                 if let error {
-                    continuation.resume(throwing: error)
+                    completion(.failure(error))
                     return
                 }
-                continuation.resume(returning: summaries ?? [])
+                completion(.success(summaries ?? []))
             }
-            healthStore.execute(query)
         }
 
         return summaries.compactMap { HealthKitRecordMapper.activitySummaryRecord(from: $0, calendar: calendar) }
     }
 
     private func countSamples(type: HKSampleType, predicate: NSPredicate) async throws -> Int {
-        try await withCheckedThrowingContinuation { continuation in
-            let query = HKSampleQuery(
+        try await HealthKitQueryExecutor.run(store: healthStore) { completion in
+            HKSampleQuery(
                 sampleType: type,
                 predicate: predicate,
                 limit: 1,
                 sortDescriptors: nil
             ) { _, samples, error in
                 if let error {
-                    // Treat authorization/empty as zero without claiming denial
-                    continuation.resume(returning: 0)
+                    completion(.success(0))
                     _ = error
                     return
                 }
-                continuation.resume(returning: samples?.isEmpty == false ? 1 : 0)
+                completion(.success(samples?.isEmpty == false ? 1 : 0))
             }
-            healthStore.execute(query)
         }
     }
 }
 
 /// HealthKit query callbacks are not documented as confined to one queue.
-/// This state object prevents callback races and continuation double-resume.
+/// This state object prevents callback races, continuation double-resume, and
+/// unbounded append after cancellation or budget overflow.
 private final class ECGWaveformAccumulator: @unchecked Sendable {
     private let lock = NSLock()
     private var points: [ECGVoltagePoint] = []
     private var finished = false
+    private let maxPoints: Int
+    private let state: CancellableQueryState<[ECGVoltagePoint]>
 
-    func append(_ point: ECGVoltagePoint) {
+    init(maxPoints: Int, state: CancellableQueryState<[ECGVoltagePoint]>) {
+        self.maxPoints = maxPoints
+        self.state = state
+    }
+
+    func append(_ point: ECGVoltagePoint) throws {
         lock.lock()
         defer { lock.unlock() }
         guard !finished else { return }
+        if !state.isAcceptingUpdates() {
+            finished = true
+            return
+        }
+        if points.count + 1 > maxPoints {
+            finished = true
+            throw ExportSafetyError.ecgVoltagePointBudgetExceeded(
+                count: points.count + 1,
+                limit: maxPoints
+            )
+        }
         points.append(point)
     }
 
-    func finishSuccessfully() -> Result<[ECGVoltagePoint], Error>? {
+    func snapshot() -> [ECGVoltagePoint] {
         lock.lock()
         defer { lock.unlock() }
-        guard !finished else { return nil }
         finished = true
-        return .success(points)
-    }
-
-    func finish(with result: Result<[ECGVoltagePoint], Error>) -> Result<[ECGVoltagePoint], Error>? {
-        lock.lock()
-        defer { lock.unlock() }
-        guard !finished else { return nil }
-        finished = true
-        return result
+        return points
     }
 }
 

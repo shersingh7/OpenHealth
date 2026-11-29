@@ -5,11 +5,8 @@ public enum CSVSanitizer {
     /// Spreadsheet formula prefixes (`=`, `+`, `-`, `@`) are left as-is when quoted,
     /// matching the documented choice to preserve raw health values rather than rewrite them.
     public static func escapeField(_ value: String) -> String {
-        let needsQuoting =
-            value.contains(",") ||
-            value.contains("\"") ||
-            value.contains("\n") ||
-            value.contains("\r")
+        // RFC 4180 delimiters are single ASCII bytes, including both bytes of CRLF.
+        let needsQuoting = value.utf8.contains { $0 == 44 || $0 == 34 || $0 == 10 || $0 == 13 }
         if needsQuoting {
             let escaped = value.replacingOccurrences(of: "\"", with: "\"\"")
             return "\"\(escaped)\""

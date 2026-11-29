@@ -9,19 +9,30 @@ public enum CSVExportEncoder {
     }
 
     public static func encode(_ document: ExportDocument, to url: URL) throws {
-        var lines: [String] = []
-        lines.append("# OpenHealth Export schemaVersion=\(document.schemaVersion) exportID=\(document.exportID.uuidString)")
-        lines.append("# generatedAt=\(ExportDocument.iso8601Fractional.string(from: document.generatedAt))")
-        lines.append("# totalRecords=\(document.totalRecords)")
-        lines.append("")
+        try BufferedArtifactWriter.withFile(at: url) { writer in
+            try write(document, to: writer)
+        }
+    }
+
+    private static func write(_ document: ExportDocument, to writer: BufferedArtifactWriter) throws {
+        var isFirstLine = true
+        func line(_ text: String) throws {
+            if !isFirstLine { try writer.write("\n") }
+            isFirstLine = false
+            try writer.write(text)
+        }
+        try line("# OpenHealth Export schemaVersion=\(document.schemaVersion) exportID=\(document.exportID.uuidString)")
+        try line("# generatedAt=\(ExportDocument.iso8601Fractional.string(from: document.generatedAt))")
+        try line("# totalRecords=\(document.totalRecords)")
+        try line("")
 
         if !document.quantityRecords.isEmpty {
-            lines.append("# SECTION: quantity")
-            lines.append(CSVSanitizer.joinRow([
+            try line("# SECTION: quantity")
+            try line(CSVSanitizer.joinRow([
                 "id", "metricID", "value", "unit", "startDate", "endDate", "sourceName", "sourceBundleID"
             ]))
             for r in document.quantityRecords {
-                lines.append(CSVSanitizer.joinRow([
+                try line(CSVSanitizer.joinRow([
                     r.id.uuidString,
                     r.metricID,
                     String(r.value),
@@ -32,16 +43,16 @@ public enum CSVExportEncoder {
                     r.sourceBundleID ?? ""
                 ]))
             }
-            lines.append("")
+            try line("")
         }
 
         if !document.categoryRecords.isEmpty {
-            lines.append("# SECTION: category")
-            lines.append(CSVSanitizer.joinRow([
+            try line("# SECTION: category")
+            try line(CSVSanitizer.joinRow([
                 "id", "metricID", "value", "valueLabel", "startDate", "endDate", "sourceName", "sourceBundleID"
             ]))
             for r in document.categoryRecords {
-                lines.append(CSVSanitizer.joinRow([
+                try line(CSVSanitizer.joinRow([
                     r.id.uuidString,
                     r.metricID,
                     String(r.value),
@@ -52,17 +63,17 @@ public enum CSVExportEncoder {
                     r.sourceBundleID ?? ""
                 ]))
             }
-            lines.append("")
+            try line("")
         }
 
         if !document.workouts.isEmpty {
-            lines.append("# SECTION: workouts")
-            lines.append(CSVSanitizer.joinRow([
+            try line("# SECTION: workouts")
+            try line(CSVSanitizer.joinRow([
                 "id", "activityType", "activityTypeRaw", "startDate", "endDate", "durationSeconds",
                 "totalEnergyBurnedKilocalories", "totalDistanceMeters", "routePointCount", "sourceName"
             ]))
             for w in document.workouts {
-                lines.append(CSVSanitizer.joinRow([
+                try line(CSVSanitizer.joinRow([
                     w.id.uuidString,
                     w.activityType,
                     String(w.activityTypeRaw),
@@ -75,16 +86,16 @@ public enum CSVExportEncoder {
                     w.sourceName ?? ""
                 ]))
             }
-            lines.append("")
+            try line("")
         }
 
         if !document.electrocardiograms.isEmpty {
-            lines.append("# SECTION: electrocardiograms")
-            lines.append(CSVSanitizer.joinRow([
+            try line("# SECTION: electrocardiograms")
+            try line(CSVSanitizer.joinRow([
                 "id", "startDate", "endDate", "classification", "averageHeartRate", "samplingFrequency", "voltagePointCount"
             ]))
             for e in document.electrocardiograms {
-                lines.append(CSVSanitizer.joinRow([
+                try line(CSVSanitizer.joinRow([
                     e.id.uuidString,
                     ExportDocument.iso8601Fractional.string(from: e.startDate),
                     ExportDocument.iso8601Fractional.string(from: e.endDate),
@@ -94,17 +105,17 @@ public enum CSVExportEncoder {
                     String(e.voltagePoints?.count ?? 0)
                 ]))
             }
-            lines.append("")
+            try line("")
         }
 
         if !document.activitySummaries.isEmpty {
-            lines.append("# SECTION: activitySummaries")
-            lines.append(CSVSanitizer.joinRow([
+            try line("# SECTION: activitySummaries")
+            try line(CSVSanitizer.joinRow([
                 "id", "date", "activeEnergyBurned", "activeEnergyBurnedGoal",
                 "appleExerciseTime", "appleExerciseTimeGoal", "appleStandHours", "appleStandHoursGoal"
             ]))
             for a in document.activitySummaries {
-                lines.append(CSVSanitizer.joinRow([
+                try line(CSVSanitizer.joinRow([
                     a.id.uuidString,
                     ExportDocument.iso8601Fractional.string(from: a.date),
                     String(a.activeEnergyBurned),
@@ -115,19 +126,15 @@ public enum CSVExportEncoder {
                     String(a.appleStandHoursGoal)
                 ]))
             }
-            lines.append("")
+            try line("")
         }
 
         if !document.warnings.isEmpty {
-            lines.append("# SECTION: warnings")
-            lines.append(CSVSanitizer.joinRow(["code", "message", "metricID"]))
+            try line("# SECTION: warnings")
+            try line(CSVSanitizer.joinRow(["code", "message", "metricID"]))
             for w in document.warnings {
-                lines.append(CSVSanitizer.joinRow([w.code, w.message, w.metricID ?? ""]))
+                try line(CSVSanitizer.joinRow([w.code, w.message, w.metricID ?? ""]))
             }
         }
-
-        let content = lines.joined(separator: "\n")
-        guard let data = content.data(using: .utf8) else { throw Error.writeFailed }
-        try ProtectedFileIO.writeAtomically(data, to: url)
     }
 }

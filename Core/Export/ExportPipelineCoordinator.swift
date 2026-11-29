@@ -10,6 +10,8 @@ public actor ExportPipelineCoordinator {
     private let appVersion: String
     private let destinationClients: [ExportDestinationKind: any ExportDestinationClient]
     private let allowLoopbackHTTP: Bool
+    private let capabilities: BuildCapabilities
+    private let safetyPolicy: ExportSafetyPolicy
 
     public init(
         healthDataSource: any HealthDataSource,
@@ -19,7 +21,9 @@ public actor ExportPipelineCoordinator {
         calendar: Calendar = Calendar(identifier: .gregorian),
         appVersion: String = "1.0",
         destinationClients: [ExportDestinationKind: any ExportDestinationClient],
-        allowLoopbackHTTP: Bool = false
+        allowLoopbackHTTP: Bool = false,
+        capabilities: BuildCapabilities = .full,
+        safetyPolicy: ExportSafetyPolicy = .default
     ) {
         self.healthDataSource = healthDataSource
         self.secretStore = secretStore
@@ -29,6 +33,8 @@ public actor ExportPipelineCoordinator {
         self.appVersion = appVersion
         self.destinationClients = destinationClients
         self.allowLoopbackHTTP = allowLoopbackHTTP
+        self.capabilities = capabilities
+        self.safetyPolicy = safetyPolicy
     }
 
     public struct RunContext: Sendable {
@@ -57,125 +63,120 @@ public actor ExportPipelineCoordinator {
         context: RunContext,
         progress: (@Sendable (ExportProgress) -> Void)? = nil
     ) async -> ExportReport {
-        let startedAt = clock.now()
-        let exportID = context.request.id
+        let report = await execute(context, startedAt: clock.now(), progress: progress)
+        // One exit to history for every attempt, including validation errors and cancellation.
+        return await finalize(context: context, report: report)
+    }
+
+    private typealias Progress = @Sendable (ExportProgress) -> Void
+
+    private struct Artifact {
+        let url: URL
+        let recordCount: Int
+        let warnings: [ExportWarning]
+    }
+
+    private enum Preparation {
+        case ready(Artifact)
+        case stopped(ExportReport)
+    }
+
+    private func execute(_ context: RunContext, startedAt: Date, progress: Progress?) async -> ExportReport {
+        let request = context.request
         progress?(ExportProgress(phase: .validating, fractionCompleted: 0.02))
-
-        let selectedDestinations = context.destinations.filter {
-            context.request.destinationIDs.contains($0.id) && $0.isEnabled
+        let inputs = ExportRequestValidator.checkedInputs(request, destinations: context.destinations,
+                                                          now: startedAt, calendar: calendar)
+        guard inputs.errors.isEmpty, let interval = inputs.interval else {
+            return failureReport(exportID: request.id, startedAt: startedAt,
+                                 message: inputs.errors.map(\.localizedDescription).joined(separator: " "), warnings: [])
+        }
+        let executable = inputs.enabled.filter { capabilities.canExecute($0.kind) }
+        let unsupported = inputs.enabled.filter { !capabilities.canExecute($0.kind) }.map { dest in
+            DestinationDeliveryResult(destinationID: dest.id, destinationName: dest.name,
+                destinationType: dest.kind.displayName, success: false,
+                errorDescription: capabilities.unavailabilityExplanation(for: dest.kind) ?? "Destination is not available in this build.")
+        }
+        guard !executable.isEmpty else {
+            return ExportReport(exportID: request.id, startedAt: startedAt, completedAt: clock.now(),
+                serializedRecordCount: 0, artifactURL: nil, destinationResults: unsupported, warnings: [],
+                outcome: .failure, errorDescription: unsupported.compactMap(\.errorDescription).joined(separator: " "))
         }
 
-        let validationErrors = ExportRequestValidator.validate(
-            context.request,
-            destinations: selectedDestinations,
-            now: startedAt,
-            calendar: calendar
-        )
-        if !validationErrors.isEmpty {
-            return failureReport(
-                exportID: exportID,
-                startedAt: startedAt,
-                message: validationErrors.map(\.localizedDescription).joined(separator: " "),
-                warnings: []
-            )
+        switch await prepare(context, interval: interval, startedAt: startedAt, progress: progress) {
+        case .stopped(let report): return report
+        case .ready(let artifact):
+            return await deliver(artifact, request: request, startedAt: startedAt,
+                                 executable: executable, unsupported: unsupported, progress: progress)
         }
+    }
 
-        let interval: DateInterval
+    /// Only this stage holds a snapshot. Delivery can suspend on a slow destination
+    /// without retaining the health records, ECG voltages, or precise route points.
+    private func prepare(_ context: RunContext, interval: DateInterval, startedAt: Date, progress: Progress?) async -> Preparation {
+        let request = context.request
+        let plan = ExportReadPlan(request)
+        var warnings: [ExportWarning] = []
         do {
-            interval = try DateRangeResolver.resolve(context.request.range, now: startedAt, calendar: calendar)
-        } catch {
-            return failureReport(exportID: exportID, startedAt: startedAt, message: error.localizedDescription, warnings: [])
-        }
-
-        if Task.isCancelled {
-            return cancelledReport(exportID: exportID, startedAt: startedAt)
-        }
-
-        let metricIDs = MetricSelectionResolver.resolveMetricIDs(
-            selection: context.request.selection,
-            includeWorkoutRoutes: context.request.includeWorkoutRoutes
-        )
-        let includeRoutes = MetricSelectionResolver.shouldIncludeRoutes(
-            metricIDs: metricIDs,
-            includeWorkoutRoutes: context.request.includeWorkoutRoutes
-        )
-        progress?(ExportProgress(phase: .reading(current: 0, total: max(metricIDs.count, 1), label: "Health data"), fractionCompleted: 0.1))
-
-        let snapshot: HealthDataSnapshot
-        do {
-            snapshot = try await healthDataSource.fetchSnapshot(
-                options: HealthQueryOptions(
-                    metricIDs: metricIDs,
-                    interval: interval,
-                    includeMetadata: context.request.includeMetadata,
-                    includeWorkoutRoutes: includeRoutes,
-                    includeECGWaveforms: context.request.includeECGWaveforms
-                )
-            )
-        } catch {
-            if Task.isCancelled {
-                return cancelledReport(exportID: exportID, startedAt: startedAt)
+            try Task.checkCancellation()
+            progress?(ExportProgress(phase: .reading(current: 0, total: max(plan.metricIDs.count, 1), label: "Health data"), fractionCompleted: 0.1))
+            let snapshot = try await healthDataSource.fetchSnapshot(options: plan.options(interval: interval, safetyPolicy: safetyPolicy))
+            warnings = snapshot.warnings
+            try Task.checkCancellation()
+            try safetyPolicy.evaluate(snapshot: snapshot)
+            let filename = FilenameGenerator.generate(prefix: PathValidator.sanitizeFilenameComponent(request.name),
+                format: request.format, now: clock.now(), collisionSuffix: String(request.id.uuidString.prefix(8)))
+            let url = context.temporaryDirectory.appendingPathComponent(filename)
+            progress?(ExportProgress(phase: .encoding(format: request.format), fractionCompleted: 0.55))
+            try Task.checkCancellation()
+            try FileManager.default.createDirectory(at: context.temporaryDirectory, withIntermediateDirectories: true)
+            let count: Int
+            switch request.format {
+            case .gpx:
+                count = try GPXExportEncoder.writeTracks(workouts: snapshot.workouts, to: url)
+            case .csv, .json:
+                let document = ExportDocument(exportID: request.id, generatedAt: clock.now(), appVersion: appVersion,
+                    requestedRange: interval, includedMetricIDs: plan.metricIDs.sorted(),
+                    quantityRecords: snapshot.quantityRecords, categoryRecords: snapshot.categoryRecords,
+                    workouts: snapshot.workouts, electrocardiograms: snapshot.electrocardiograms,
+                    activitySummaries: snapshot.activitySummaries, warnings: warnings)
+                if request.format == .csv { try CSVExportEncoder.encode(document, to: url) }
+                else { try JSONExportEncoder.encode(document, to: url) }
+                count = document.totalRecords
             }
-            return failureReport(exportID: exportID, startedAt: startedAt, message: error.localizedDescription, warnings: [])
-        }
-
-        if Task.isCancelled {
-            return cancelledReport(exportID: exportID, startedAt: startedAt)
-        }
-
-        let document = ExportDocument(
-            exportID: exportID,
-            generatedAt: clock.now(),
-            appVersion: appVersion,
-            requestedRange: interval,
-            includedMetricIDs: metricIDs.sorted(),
-            quantityRecords: snapshot.quantityRecords,
-            categoryRecords: snapshot.categoryRecords,
-            workouts: snapshot.workouts,
-            electrocardiograms: snapshot.electrocardiograms,
-            activitySummaries: snapshot.activitySummaries,
-            warnings: snapshot.warnings
-        )
-
-        progress?(ExportProgress(phase: .encoding(format: context.request.format), fractionCompleted: 0.55))
-
-        let filename = FilenameGenerator.generate(
-            prefix: PathValidator.sanitizeFilenameComponent(context.request.name),
-            format: context.request.format,
-            now: clock.now(),
-            collisionSuffix: String(exportID.uuidString.prefix(8))
-        )
-        let artifactURL = context.temporaryDirectory.appendingPathComponent(filename)
-
-        do {
-            try FileManager.default.createDirectory(
-                at: context.temporaryDirectory,
-                withIntermediateDirectories: true
-            )
-            try encode(document: document, format: context.request.format, to: artifactURL)
+            return .ready(Artifact(url: url, recordCount: count, warnings: warnings))
         } catch {
-            return failureReport(
-                exportID: exportID,
-                startedAt: startedAt,
-                message: error.localizedDescription,
-                warnings: document.warnings,
-                recordCount: document.totalRecords
-            )
+            // Only the writer owns its partial file. Never delete a prior completed export here.
+            if CancellationDetection.isCancellation(error) || Task.isCancelled {
+                return .stopped(.cancelled(exportID: request.id, startedAt: startedAt, completedAt: clock.now(), warnings: warnings))
+            }
+            return .stopped(failureReport(exportID: request.id, startedAt: startedAt, message: error.localizedDescription, warnings: warnings))
         }
+    }
 
+    private func deliver(_ artifact: Artifact, request: ExportRequest, startedAt: Date,
+                         executable: [ExportDestination], unsupported: [DestinationDeliveryResult], progress: Progress?) async -> ExportReport {
+        let exportID = request.id
         if Task.isCancelled {
-            try? FileManager.default.removeItem(at: artifactURL)
-            return cancelledReport(exportID: exportID, startedAt: startedAt)
+            return .cancelled(exportID: exportID, startedAt: startedAt, completedAt: clock.now(),
+                              serializedRecordCount: artifact.recordCount, artifactURL: artifact.url, warnings: artifact.warnings)
         }
-
-        var deliveryResults: [DestinationDeliveryResult] = []
-        let totalDest = max(selectedDestinations.count, 1)
-        for (index, destination) in selectedDestinations.enumerated() {
+        var deliveryResults = unsupported
+        let totalDest = executable.count
+        var cancelledDuringDelivery = false
+        for (index, destination) in executable.enumerated() {
+            if Task.isCancelled {
+                cancelledDuringDelivery = true
+                break
+            }
             progress?(ExportProgress(
                 phase: .delivering(current: index + 1, total: totalDest, name: destination.name),
                 fractionCompleted: 0.6 + 0.35 * Double(index + 1) / Double(totalDest)
             ))
 
+            if Task.isCancelled {
+                cancelledDuringDelivery = true
+                break
+            }
             guard let client = destinationClients[destination.kind] else {
                 deliveryResults.append(DestinationDeliveryResult(
                     destinationID: destination.id,
@@ -190,9 +191,9 @@ public actor ExportPipelineCoordinator {
             do {
                 let outcome = try await client.deliver(
                     DestinationDeliveryRequest(
-                        artifactURL: artifactURL,
-                        filename: filename,
-                        mimeType: context.request.format.mimeType,
+                        artifactURL: artifact.url,
+                        filename: artifact.url.lastPathComponent,
+                        mimeType: request.format.mimeType,
                         destination: destination
                     )
                 )
@@ -206,6 +207,10 @@ public actor ExportPipelineCoordinator {
                     errorDescription: outcome.errorDescription
                 ))
             } catch {
+                if CancellationDetection.isCancellation(error) || Task.isCancelled {
+                    cancelledDuringDelivery = true
+                    break
+                }
                 deliveryResults.append(DestinationDeliveryResult(
                     destinationID: destination.id,
                     destinationName: destination.name,
@@ -214,12 +219,19 @@ public actor ExportPipelineCoordinator {
                     errorDescription: error.localizedDescription
                 ))
             }
+
+            if Task.isCancelled {
+                cancelledDuringDelivery = true
+                break
+            }
         }
 
-        let successes = deliveryResults.filter(\.success).count
+        let successes = deliveryResults.lazy.filter(\.success).count
         let failures = deliveryResults.count - successes
         let outcome: ExportOutcome
-        if successes == deliveryResults.count && !deliveryResults.isEmpty {
+        if cancelledDuringDelivery || Task.isCancelled {
+            outcome = .cancelled
+        } else if successes == deliveryResults.count && !deliveryResults.isEmpty {
             outcome = .completeSuccess
         } else if successes > 0 {
             outcome = .partialSuccess
@@ -227,52 +239,61 @@ public actor ExportPipelineCoordinator {
             outcome = .failure
         }
 
-        progress?(ExportProgress(phase: .completed, fractionCompleted: 1.0))
+        progress?(ExportProgress(
+            phase: outcome == .cancelled ? .cancelled : .completed,
+            fractionCompleted: outcome == .cancelled ? 0 : 1.0
+        ))
 
         let completedAt = clock.now()
-        let report = ExportReport(
-            exportID: exportID,
-            startedAt: startedAt,
-            completedAt: completedAt,
-            serializedRecordCount: document.totalRecords,
-            artifactURL: artifactURL,
-            destinationResults: deliveryResults,
-            warnings: document.warnings,
-            outcome: outcome,
-            errorDescription: failures > 0 && successes == 0 ? "All destinations failed." : nil
-        )
+        let errorDescription: String?
+        if outcome == .cancelled {
+            errorDescription = "Export cancelled."
+        } else if failures > 0 && successes == 0 {
+            errorDescription = "All destinations failed."
+        } else {
+            errorDescription = nil
+        }
 
-        let history = ExportHistoryEntry(
+        return ExportReport(
             exportID: exportID,
             startedAt: startedAt,
             completedAt: completedAt,
+            serializedRecordCount: artifact.recordCount,
+            artifactURL: artifact.url,
+            destinationResults: deliveryResults,
+            warnings: artifact.warnings,
+            outcome: outcome,
+            errorDescription: errorDescription
+        )
+    }
+
+    /// Exactly one history entry per attempted run. Append failure becomes a
+    /// user-visible warning and never recasts a delivered file as a failed export.
+    private func finalize(context: RunContext, report: ExportReport) async -> ExportReport {
+        let history = ExportHistoryEntry(
+            exportID: report.exportID,
+            startedAt: report.startedAt,
+            completedAt: report.completedAt,
             format: context.request.format,
             rangeDescription: context.request.range.displayName,
-            serializedRecordCount: document.totalRecords,
-            outcome: outcome,
-            destinationSummaries: deliveryResults.map {
+            serializedRecordCount: report.serializedRecordCount,
+            outcome: report.outcome,
+            destinationSummaries: report.destinationResults.map {
                 "\($0.destinationName): \($0.success ? "ok" : "failed")"
             },
-            warningCount: document.warnings.count,
+            warningCount: report.warnings.count,
             automationID: context.automationID,
             automationName: context.automationName,
             errorDescription: report.errorDescription
         )
-        try? await historyRepository.append(history)
-
-        return report
-    }
-
-    // MARK: - Helpers
-
-    private func encode(document: ExportDocument, format: ExportFormat, to url: URL) throws {
-        switch format {
-        case .json:
-            try JSONExportEncoder.encode(document, to: url)
-        case .csv:
-            try CSVExportEncoder.encode(document, to: url)
-        case .gpx:
-            try GPXExportEncoder.encode(workouts: document.workouts, to: url)
+        do {
+            try await historyRepository.append(history)
+            return report
+        } catch {
+            return report.addingWarning(ExportWarning(
+                code: "history_append_failed",
+                message: "Export finished, but the operational history record could not be saved."
+            ))
         }
     }
 
@@ -280,23 +301,8 @@ public actor ExportPipelineCoordinator {
         exportID: UUID,
         startedAt: Date,
         message: String,
-        warnings: [ExportWarning],
-        recordCount: Int = 0
+        warnings: [ExportWarning]
     ) -> ExportReport {
-        ExportReport(
-            exportID: exportID,
-            startedAt: startedAt,
-            completedAt: clock.now(),
-            serializedRecordCount: recordCount,
-            artifactURL: nil,
-            destinationResults: [],
-            warnings: warnings,
-            outcome: .failure,
-            errorDescription: message
-        )
-    }
-
-    private func cancelledReport(exportID: UUID, startedAt: Date) -> ExportReport {
         ExportReport(
             exportID: exportID,
             startedAt: startedAt,
@@ -304,9 +310,9 @@ public actor ExportPipelineCoordinator {
             serializedRecordCount: 0,
             artifactURL: nil,
             destinationResults: [],
-            warnings: [],
-            outcome: .cancelled,
-            errorDescription: "Export cancelled."
+            warnings: warnings,
+            outcome: .failure,
+            errorDescription: message
         )
     }
 }

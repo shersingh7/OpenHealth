@@ -19,7 +19,7 @@ Do **not** claim that data is “never shared” while REST export is available�
 | Destination | Data path |
 |-------------|-----------|
 | Local Files | App Documents / Files app |
-| iCloud Drive | User’s iCloud container `iCloud.com.shersingh7.openhealth` (must exist in the Apple Developer portal; iCloud Drive must be signed in) |
+| iCloud Drive | User’s iCloud container `iCloud.com.shersingh7.openhealth` on the **full** scheme (must exist in the Apple Developer portal; iCloud Drive must be signed in). Personal Team builds cannot provision this container; use Local Files or Share → Save to Files |
 | REST API | HTTPS upload to user-configured endpoint |
 
 Planned destinations (Google Drive, Dropbox, MQTT, Home Assistant, Calendar) are not selectable. Legacy planned/unknown destinations migrate **disabled** with warnings; credentials move to Keychain when possible and are never left in JSON.
@@ -40,8 +40,8 @@ Planned destinations (Google Drive, Dropbox, MQTT, Home Assistant, Calendar) are
 - Configuration and automation state: Application Support (atomic writes, excluded from backup when appropriate).
 - File protection: `completeUntilFirstUserAuthentication` for automation/history files and exported artifacts — usable after first unlock for background export; not readable before first unlock after boot.
 - Export history: operational metadata only (counts, outcome, destination status)—**not** duplicated health samples.
-- Temporary encode artifacts are written under a protected temp directory.
-- **v1 materializes the export snapshot and encoded document fully in memory** before writing. Streaming / bounded-memory export is not implemented.
+- The encoder opens a private mode-0600 staging file in the export directory. On iOS, setting `completeUntilFirstUserAuthentication` must succeed before any payload write. Cancellation or failure before publication discards the stage, not a prior completed export.
+- v1 materializes the input snapshot but no longer assembles an entire encoded file in RAM. Format-aware reads exclude unrelated health types for GPX; route consent and record/point budgets remain in force.
 
 ## Networking (REST)
 

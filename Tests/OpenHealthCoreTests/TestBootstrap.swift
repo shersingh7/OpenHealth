@@ -41,6 +41,9 @@ extension TestRegistry {
         }
 
         // Encoders
+        for (name, body) in ExportArtifactTests.cases {
+            register(suite: "ExportArtifactTests", name: name, body: body)
+        }
         for (name, body) in encoderTests() {
             register(suite: "EncoderTests", name: name, body: body)
         }
@@ -63,6 +66,25 @@ extension TestRegistry {
         // Corrective pass pure logic
         for (name, body) in correctivePassTests() {
             register(suite: "CorrectivePassTests", name: name, body: body)
+        }
+
+        for (name, body) in buildCapabilityTests() {
+            register(suite: "BuildCapabilitiesTests", name: name, body: body)
+        }
+        for (name, body) in cancellableQueryTests() {
+            register(suite: "CancellableQueryStateTests", name: name, body: body)
+        }
+        for (name, body) in exportSafetyTests() {
+            register(suite: "ExportSafetyPolicyTests", name: name, body: body)
+        }
+        for (name, body) in pipelineCancellationTests() {
+            register(suite: "ExportPipelineCancellationTests", name: name, body: body)
+        }
+        for (name, body) in pipelineFinalizationTests() {
+            register(suite: "ExportPipelineFinalizationTests", name: name, body: body)
+        }
+        for (name, body) in automationExecutionTests() {
+            register(suite: "AutomationExecutionTests", name: name, body: body)
         }
     }
 
@@ -206,6 +228,89 @@ extension TestRegistry {
             ("testEarliestEligibleDate", { CorrectivePassTests().testEarliestEligibleDate() }),
             ("testAppSettingsPersistsCoverageIDs", { try CorrectivePassTests().testAppSettingsPersistsCoverageIDs() }),
             ("testAppSettingsMissingCoverageIDsDecodesEmpty", { try CorrectivePassTests().testAppSettingsMissingCoverageIDsDecodesEmpty() })
+        ]
+    }
+
+    private static func buildCapabilityTests() -> [(String, () async throws -> Void)] {
+        [
+            ("testPersonalDisablesAppManagedICloud", { BuildCapabilitiesTests().testPersonalDisablesAppManagedICloud() }),
+            ("testFullPreservesICloud", { BuildCapabilitiesTests().testFullPreservesICloud() }),
+            ("testPlannedDestinationsStayUnavailable", { BuildCapabilitiesTests().testPlannedDestinationsStayUnavailable() }),
+            ("testCurrentMatchesCompilationCondition", { BuildCapabilitiesTests().testCurrentMatchesCompilationCondition() })
+        ]
+    }
+
+    private static func cancellableQueryTests() -> [(String, () async throws -> Void)] {
+        [
+            ("testCancelBeforeStartResumesOnceAndDoesNotStop", { try await CancellableQueryStateTests().testCancelBeforeStartResumesOnceAndDoesNotStop() }),
+            ("testCallbackBeforeCancelWins", { try await CancellableQueryStateTests().testCallbackBeforeCancelWins() }),
+            ("testCancelBeforeCallbackSettlesAndStopsOnce", { try await CancellableQueryStateTests().testCancelBeforeCallbackSettlesAndStopsOnce() }),
+            ("testRepeatedCompletionResumesOnce", { try await CancellableQueryStateTests().testRepeatedCompletionResumesOnce() }),
+            ("testCallbackAfterStopIsIgnored", { try await CancellableQueryStateTests().testCallbackAfterStopIsIgnored() }),
+            ("testCompleteBeforeRegisterResumesPending", { try await CancellableQueryStateTests().testCompleteBeforeRegisterResumesPending() }),
+            ("testIsAcceptingUpdatesFalseAfterCancel", { CancellableQueryStateTests().testIsAcceptingUpdatesFalseAfterCancel() }),
+            ("testCancelBetweenRegisterAndStartDoesNotExecuteOrStop", { try await CancellableQueryStateTests().testCancelBetweenRegisterAndStartDoesNotExecuteOrStop() }),
+            ("testCancelDuringStartStopsAfterStartCompletes", { try await CancellableQueryStateTests().testCancelDuringStartStopsAfterStartCompletes() }),
+            ("testSynchronousCompletionDuringStartResumesAndDoesNotStop", { try await CancellableQueryStateTests().testSynchronousCompletionDuringStartResumesAndDoesNotStop() }),
+            ("testSynchronousCompletionIgnoresReentrantCancelDuringStart", { try await CancellableQueryStateTests().testSynchronousCompletionIgnoresReentrantCancelDuringStart() }),
+            ("testReentrantCompleteFromStopIsIgnored", { try await CancellableQueryStateTests().testReentrantCompleteFromStopIsIgnored() }),
+            ("testWeakTokenReleasedAfterSuccess", { try await CancellableQueryStateTests().testWeakTokenReleasedAfterSuccess() }),
+            ("testWeakTokenReleasedAfterFailure", { try await CancellableQueryStateTests().testWeakTokenReleasedAfterFailure() }),
+            ("testWeakTokenReleasedAfterCancel", { try await CancellableQueryStateTests().testWeakTokenReleasedAfterCancel() }),
+            ("testRunnerRunPathCancelBetweenRegisterAndStart", { try await CancellableQueryStateTests().testRunnerRunPathCancelBetweenRegisterAndStart() }),
+            ("testRunnerRunPathCancelBetweenRegisterAndStartViaTask", { try await CancellableQueryStateTests().testRunnerRunPathCancelBetweenRegisterAndStartViaTask() }),
+            ("testRunnerStreamingPathCancelDuringStart", { try await CancellableQueryStateTests().testRunnerStreamingPathCancelDuringStart() }),
+            ("testRunnerRunPathSynchronousCompletionReleasesStopHandler", { try await CancellableQueryStateTests().testRunnerRunPathSynchronousCompletionReleasesStopHandler() }),
+            ("testRunnerStreamingPathSynchronousCompletion", { try await CancellableQueryStateTests().testRunnerStreamingPathSynchronousCompletion() }),
+            ("testRunnerRunPathFailureReleasesStopHandler", { try await CancellableQueryStateTests().testRunnerRunPathFailureReleasesStopHandler() })
+        ]
+    }
+
+    private static func exportSafetyTests() -> [(String, () async throws -> Void)] {
+        [
+            ("testAtLimitIsAllowed", { try ExportSafetyPolicyTests().testAtLimitIsAllowed() }),
+            ("testOverLimitThrowsAndDoesNotTruncate", { ExportSafetyPolicyTests().testOverLimitThrowsAndDoesNotTruncate() }),
+            ("testAggregateMetricsCountTowardGlobalCap", { ExportSafetyPolicyTests().testAggregateMetricsCountTowardGlobalCap() }),
+            ("testHugeRouteExceedsPointBudget", { ExportSafetyPolicyTests().testHugeRouteExceedsPointBudget() }),
+            ("testHugeECGExceedsPointBudget", { ExportSafetyPolicyTests().testHugeECGExceedsPointBudget() }),
+            ("testBudgetTrackerOverflowOnConsume", { try await ExportSafetyPolicyTests().testBudgetTrackerOverflowOnConsume() }),
+            ("testGuidanceDoesNotMutateSelection", { ExportSafetyPolicyTests().testGuidanceDoesNotMutateSelection() })
+        ]
+    }
+
+    private static func pipelineCancellationTests() -> [(String, () async throws -> Void)] {
+        [
+            ("testCancelBeforeFetch", { try await ExportPipelineCancellationTests().testCancelBeforeFetch() }),
+            ("testCancelDuringFetch", { try await ExportPipelineCancellationTests().testCancelDuringFetch() }),
+            ("testCancelBetweenDestinationsPreservesFirstSuccess", { try await ExportPipelineCancellationTests().testCancelBetweenDestinationsPreservesFirstSuccess() }),
+            ("testPersonalBuildDoesNotFetchForUnsupportedICloudOnly", { try await ExportPipelineCancellationTests().testPersonalBuildDoesNotFetchForUnsupportedICloudOnly() }),
+            ("testPersonalBuildDoesNotFallbackICloudToLocal", { try await ExportPipelineCancellationTests().testPersonalBuildDoesNotFallbackICloudToLocal() }),
+            ("testRejectedExportDoesNotCallDestination", { try await ExportPipelineCancellationTests().testRejectedExportDoesNotCallDestination() })
+        ]
+    }
+
+    private static func pipelineFinalizationTests() -> [(String, () async throws -> Void)] {
+        [
+            ("testValidationFailureWritesExactlyOneHistoryEntry", { try await ExportPipelineFinalizationTests().testValidationFailureWritesExactlyOneHistoryEntry() }),
+            ("testHistoryAppendFailureDoesNotRecastSuccess", { try await ExportPipelineFinalizationTests().testHistoryAppendFailureDoesNotRecastSuccess() })
+        ]
+    }
+
+    private static func automationExecutionTests() -> [(String, () async throws -> Void)] {
+        [
+            ("testGateBusyRejection", { AutomationExecutionTests().testGateBusyRejection() }),
+            ("testStaleExpirationDoesNotCancelLaterToken", { AutomationExecutionTests().testStaleExpirationDoesNotCancelLaterToken() }),
+            ("testManualAndDueOverlapRejectsDue", { try await AutomationExecutionTests().testManualAndDueOverlapRejectsDue() }),
+            ("testRepeatedSavedRunRejectsBusy", { try await AutomationExecutionTests().testRepeatedSavedRunRejectsBusy() }),
+            ("testTwoBackgroundWakesSecondIsBusy", { try await AutomationExecutionTests().testTwoBackgroundWakesSecondIsBusy() }),
+            ("testExpiryStopsRemainingDueJobs", { try await AutomationExecutionTests().testExpiryStopsRemainingDueJobs() }),
+            ("testCancellationBeforeTaskRegistration", { try await AutomationExecutionTests().testCancellationBeforeTaskRegistration() }),
+            ("testDeleteWhileRunningDoesNotResurrect", { try await AutomationExecutionTests().testDeleteWhileRunningDoesNotResurrect() }),
+            ("testDisableWhileRunningPreservesDisabledAndDoesNotOverwriteConfig", { try await AutomationExecutionTests().testDisableWhileRunningPreservesDisabledAndDoesNotOverwriteConfig() }),
+            ("testEditDestinationWhileRunningPreservesEdit", { try await AutomationExecutionTests().testEditDestinationWhileRunningPreservesEdit() }),
+            ("testRunCountIsMonotonic", { try await AutomationExecutionTests().testRunCountIsMonotonic() }),
+            ("testRepositoryWriteErrorIsVisible", { try await AutomationExecutionTests().testRepositoryWriteErrorIsVisible() }),
+            ("testBackgroundSuccessReflectsPersistenceFailure", { AutomationExecutionTests().testBackgroundSuccessReflectsPersistenceFailure() })
         ]
     }
 }

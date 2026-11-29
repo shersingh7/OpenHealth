@@ -15,6 +15,9 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: OHTheme.Spacing.md) {
                     header
+                    if container.capabilities.isPersonalTeamBuild {
+                        personalBuildCard
+                    }
                     accessCard
                     OHPrimaryButton(title: "Create Export", systemImage: "square.and.arrow.up") {
                         onCreateExport()
@@ -41,6 +44,20 @@ struct HomeView: View {
             Text("Private health exports, under your control.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    private var personalBuildCard: some View {
+        OHCard {
+            VStack(alignment: .leading, spacing: OHTheme.Spacing.sm) {
+                OHSectionHeader(title: "Personal Team build")
+                Text(container.capabilities.signingExpiryGuidance)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Text("HealthKit is available. Automatic app-managed iCloud Drive is not. Use Local Files, Share → Save to Files, or REST.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 

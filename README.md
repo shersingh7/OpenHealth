@@ -6,7 +6,7 @@ OpenHealth does **not** collect your data. You choose what to read from Apple He
 
 **Repository:** [github.com/shersingh7/OpenHealth](https://github.com/shersingh7/OpenHealth)
 **License:** MIT
-**Status:** Architecture refresh (2026-08). **Not production-ready** until full Xcode/device gates and personal signing/capabilities are verified on a machine with Xcode.
+**Status:** Local-first export pipeline with incremental file encoding. See [measured performance](docs/export-performance.md) and the [remaining device checks](docs/device-verification.md). Simulator builds do not establish production readiness.
 
 ---
 
@@ -19,10 +19,10 @@ OpenHealth does **not** collect your data. You choose what to read from Apple He
 | Metrics | Quantity + category catalog in Core (count proven by catalog tests, not a marketing “150+”) |
 | Special sections | Workouts, workout routes, ECG, activity summaries |
 | Formats | CSV, JSON (schema **v1**), GPX (routes only) |
-| Destinations | **Local Files**, **iCloud Drive**, **REST API** |
-| Automations | Manual / hourly / daily / weekly / monthly — **best-effort** background only |
+| Destinations | **Local Files**, **iCloud Drive** (full/paid-team scheme), **REST API**. Personal Team scheme: Local Files + REST; Share → Save to Files can choose iCloud Drive manually |
+| Automations | Manual / hourly / daily / weekly / monthly — **best-effort** background only; overlapping runs use busy rejection |
 | Secrets | Keychain references only (`AfterFirstUnlockThisDeviceOnly`) |
-| Tests | Foundation-only `OpenHealthCore` MiniXCTest harness (**91** tests) |
+| Tests | Foundation-only `OpenHealthCore` MiniXCTest harness (count is whatever the runner prints; do not treat this table as a live total) |
 
 ## Not in this phase (planned / deferred)
 
@@ -32,7 +32,7 @@ OpenHealth does **not** collect your data. You choose what to read from Apple He
 - Exact-time background guarantees
 - Writing data to HealthKit
 - Medical interpretation or clinical scoring
-- Streaming / bounded-memory export (v1 materializes the full snapshot and encoded document in memory)
+- Paged HealthKit reads / end-to-end byte bounds (file encoding is incremental; the input snapshot is not)
 
 ---
 
@@ -56,7 +56,7 @@ Workout **routes contain precise location** and default **off**. “All supporte
 | Destination | Implemented | Notes |
 |-------------|-------------|--------|
 | Local Files | Yes | Documents / Files app |
-| iCloud Drive | Yes | Requires Apple Developer portal container **`iCloud.com.shersingh7.openhealth`**, matching entitlements, and an on-device iCloud Drive account |
+| iCloud Drive | Yes (full scheme) | Requires a **paid** team, Apple Developer portal container **`iCloud.com.shersingh7.openhealth`**, matching entitlements, and an on-device iCloud Drive account. **Not** available on the Personal Team scheme |
 | REST API | Yes | HTTPS; bearer / API key via Keychain; credentialed redirects stay same-origin |
 | Google Drive / Dropbox / MQTT / HA / Calendar | No | Planned only; legacy entries migrate **disabled** with warnings |
 
@@ -72,21 +72,27 @@ Background exports use a single `BGAppRefreshTask` identifier (`com.shersingh7.o
 
 ## Memory model (export)
 
-v1 **materializes** the HealthKit snapshot and the encoded export document **fully in memory**, then writes a temporary artifact for delivery. Do not assume streaming or bounded memory for large “All Time” exports.
+The query planner requests only inputs the chosen format can use. In particular, a GPX export reads workouts/routes, not quantities, categories, activity summaries or ECGs. The HealthKit snapshot is still materialized and subject to `ExportSafetyPolicy` record/point limits.
+
+CSV rows, GPX points and JSON section records are written incrementally to a protected staging file. The writer batches small writes in **64 KiB**, closes the file, then atomically publishes it. Delivery keeps the completed artifact, not the snapshot. Neither the buffer nor the count limits are a byte bound on an individual record or on total process memory. [Benchmark method and results →](docs/export-performance.md)
 
 ---
 
 ## Requirements
 
 - **Xcode 15+** with iOS 17 SDK for app builds, simulator, and device runs (not available on Command Line Tools–only hosts)
-- Apple Developer team for device + HealthKit + iCloud capabilities
+- **Personal Team (free Apple ID)** is enough for HealthKit device testing via the `OpenHealthPersonal` scheme. A **paid** Apple Developer Program team is required only for the app-managed iCloud container used by the full `OpenHealth` scheme.
 - No third-party runtime dependencies
 
-Local signing: set your **Development Team** in Xcode locally. Shared project settings do **not** hard-code a team.
+Local signing: set your **Development Team** in Xcode locally. Shared project settings do **not** hard-code a team. Personal Team profiles expire approximately **seven days** after issuance; re-run from Xcode to renew. Avoid deleting the app as routine renewal.
 
 ---
 
 ## Build & run (Xcode — required for the app)
+
+**Personal Team (recommended for free accounts):** follow [Install on iPhone](docs/install-on-iphone.md). Select the **OpenHealthPersonal** scheme (`Resources/OpenHealthPersonal.entitlements`, HealthKit only).
+
+**Paid team / iCloud container:**
 
 1. Open `OpenHealth.xcodeproj`
 2. Select the **OpenHealth** shared scheme
@@ -104,11 +110,16 @@ These steps have **not** been executed on Command Line Tools–only hosts. Treat
 Core logic is Foundation-only and runs without full Xcode:
 
 ```bash
-# Observed locally: 91 passed, 0 failed, 91 total
+# The runner prints the live pass/fail total. Do not copy a stale count into docs.
 swift package clean && Scripts/run_core_tests.sh
 
 # Compile the Core library
 swift build --build-system native
+
+# Optimized production Core (no testability flag)
+swift build --build-system native -c release --target OpenHealthCore
+# Optimized executable harness (@testable imports require a testable Core)
+swift run --build-system native -c release -Xswiftc -enable-testing OpenHealthCoreTests
 ```
 
 The package uses an executable MiniXCTest-compatible harness because this development host may have Apple Command Line Tools without the XCTest framework. The shared Xcode scheme / CI simulator job remains the required app-level gate.
@@ -127,8 +138,9 @@ bash -c 'SDK=$(xcrun --sdk macosx --show-sdk-path); core=(); hk=(); log=(); whil
 bash -c 'SDK=$(xcrun --sdk macosx --show-sdk-path); core=(); exp=(); pers=(); log=(); while IFS= read -r f; do core+=("$f"); done < <(find Core -name "*.swift" | sort); while IFS= read -r f; do exp+=("$f"); done < <(find Infrastructure/Export -name "*.swift" | sort); while IFS= read -r f; do pers+=("$f"); done < <(find Infrastructure/Persistence -name "*.swift" | sort); while IFS= read -r f; do log+=("$f"); done < <(find Infrastructure/Logging -name "*.swift" | sort); xcrun swiftc -typecheck -sdk "$SDK" -target arm64-apple-macos13 "${core[@]}" "${exp[@]}" "${pers[@]}" "${log[@]}"'
 
 python3 Scripts/validate_project_references.py
+python3 Scripts/validate_signing_variants.py
 python3 Scripts/check_secrets.py   # prints rule + path only; never secret values
-plutil -lint Resources/Info.plist Resources/OpenHealth.entitlements Resources/PrivacyInfo.xcprivacy OpenHealth.xcodeproj/project.pbxproj
+plutil -lint Resources/Info.plist Resources/OpenHealth.entitlements Resources/OpenHealthPersonal.entitlements Resources/PrivacyInfo.xcprivacy OpenHealth.xcodeproj/project.pbxproj
 python3 -c 'import json,pathlib; [json.load(open(p)) for p in pathlib.Path("Resources/Assets.xcassets").rglob("Contents.json")]'
 git diff --check
 ```
@@ -151,9 +163,13 @@ Previews (not part of the asset catalog): `Resources/icon-previews/`.
 xcodebuild -project OpenHealth.xcodeproj -scheme OpenHealth \
   -destination 'generic/platform=iOS Simulator' \
   CODE_SIGNING_ALLOWED=NO build
+
+xcodebuild -project OpenHealth.xcodeproj -scheme OpenHealthPersonal \
+  -destination 'generic/platform=iOS Simulator' \
+  CODE_SIGNING_ALLOWED=NO build
 ```
 
-Plus device HealthKit smoke tests, background-task smoke tests, and archive validation listed in the implementation plan. **These remain explicitly unverified** when full Xcode is absent.
+Plus the device/accessibility checklist in [Device verification](docs/device-verification.md). **These remain explicitly unverified** when full Xcode is absent.
 
 ---
 
@@ -166,9 +182,9 @@ Infrastructure/    HealthKit, destinations, Keychain, automation, persistence
 DesignSystem/      Theme + components
 Features/          Onboarding, Home, Export, Automations, Settings
 Resources/         Info.plist, entitlements, privacy manifest, assets, icon source
-Tests/             OpenHealthCore MiniXCTest harness (91 tests)
-Scripts/           Test runner, project validation, secret scan, icon generation
-docs/              Architecture, privacy, export schema, plans
+Tests/             OpenHealthCore MiniXCTest harness
+Scripts/           Test runner, project validation, signing-variant gate, secret scan, icon generation
+docs/              Architecture, privacy, export schema, install, device verification, plans
 ```
 
 ---
@@ -178,8 +194,9 @@ docs/              Architecture, privacy, export schema, plans
 - [Architecture](docs/architecture.md)
 - [Privacy & security](docs/privacy-and-security.md)
 - [Export schema v1](docs/export-schema-v1.md)
-- [Implementation plan](docs/plans/2026-08-01-openhealth-architecture-ui-overhaul.md)
-- [Corrective pass checklist](docs/plans/2026-08-01-openhealth-corrective-pass.md)
+- [Install on iPhone (Personal Team)](docs/install-on-iphone.md)
+- [Device verification](docs/device-verification.md)
+- [Personal install reliability plan](docs/plans/2026-09-05-personal-install-reliability.md)
 
 ---
 

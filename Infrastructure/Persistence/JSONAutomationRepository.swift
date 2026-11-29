@@ -50,6 +50,16 @@ actor JSONAutomationRepository: AutomationRepository {
         try await loadAll().first { $0.id == id }
     }
 
+    func updateIfPresent(id: UUID, _ body: @Sendable (inout Automation) -> Void) async throws -> Bool {
+        var all = try await loadAll()
+        guard let idx = all.firstIndex(where: { $0.id == id }) else { return false }
+        var item = all[idx]
+        body(&item)
+        all[idx] = item
+        try await saveAll(all)
+        return true
+    }
+
     private func atomicWrite(_ envelope: AutomationEnvelope) throws {
         let data = try encoder.encode(envelope)
         try ProtectedFileIO.writeAtomically(data, to: fileURL)

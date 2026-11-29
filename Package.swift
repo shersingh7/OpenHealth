@@ -39,10 +39,17 @@ let package = Package(
                 "OpenHealthCoreTests/ValidatorTests.swift",
                 "OpenHealthCoreTests/ScheduleCalculatorTests.swift",
                 "OpenHealthCoreTests/EncoderTests.swift",
+                "OpenHealthCoreTests/ExportArtifactTests.swift",
                 "OpenHealthCoreTests/ExportPipelineContractTests.swift",
                 "OpenHealthCoreTests/SecretStoreContractTests.swift",
                 "OpenHealthCoreTests/AutomationCoordinatorLogicTests.swift",
                 "OpenHealthCoreTests/CorrectivePassTests.swift",
+                "OpenHealthCoreTests/BuildCapabilitiesTests.swift",
+                "OpenHealthCoreTests/CancellableQueryStateTests.swift",
+                "OpenHealthCoreTests/ExportSafetyPolicyTests.swift",
+                "OpenHealthCoreTests/ExportPipelineCancellationTests.swift",
+                "OpenHealthCoreTests/ExportPipelineFinalizationTests.swift",
+                "OpenHealthCoreTests/AutomationExecutionTests.swift",
                 "OpenHealthCoreTests/TestBootstrap.swift"
             ]
         )

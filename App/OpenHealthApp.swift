@@ -30,6 +30,24 @@ struct OpenHealthApp: App {
     }
 }
 
+/// Captures the due-batch token so a stale expiration cannot cancel a later run.
+private final class ExpirationTokenBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value: UUID?
+
+    func set(_ id: UUID) {
+        lock.lock()
+        value = id
+        lock.unlock()
+    }
+
+    func get() -> UUID? {
+        lock.lock()
+        defer { lock.unlock() }
+        return value
+    }
+}
+
 /// Thin registration bridge — does not construct services.
 @MainActor
 enum BackgroundTaskRegistration {
@@ -60,24 +78,30 @@ enum BackgroundTaskRegistration {
             return
         }
 
+        let tokenBox = ExpirationTokenBox()
         let work = Task { @MainActor in
             // Hydrate schedules and run due work even when UI never appears.
             try? await container.automationCoordinator.hydrateMissingScheduleDates()
-            await container.automationCoordinator.executeDueAutomations()
+            let due = await container.automationCoordinator.executeDueAutomations { id in
+                tokenBox.set(id)
+            }
             try? await container.automationCoordinator.reconcileBackgroundRequest()
+            return due
         }
 
         task.expirationHandler = {
+            let tokenID = tokenBox.get()
             Task { @MainActor in
-                await container.automationCoordinator.handleExpiration()
+                await container.automationCoordinator.handleExpiration(tokenID: tokenID)
             }
             work.cancel()
         }
 
         Task {
-            await work.value
-            // Truthful completion: cancelled work should not be marked pure success.
-            task.setTaskCompleted(success: !work.isCancelled)
+            let due = await work.value
+            // Operational failures (persist/export/cancel) are not reported as pure success.
+            let success = !work.isCancelled && due.backgroundSuccess
+            task.setTaskCompleted(success: success)
         }
     }
 }

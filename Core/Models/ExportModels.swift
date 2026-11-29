@@ -169,6 +169,13 @@ public enum ExportRequestValidator {
         now: Date,
         calendar: Calendar
     ) -> [ExportRequestValidationError] {
+        checkedInputs(request, destinations: destinations, now: now, calendar: calendar).errors
+    }
+
+    /// Reuse the exact interval and enabled destinations that passed validation in this run.
+    static func checkedInputs(
+        _ request: ExportRequest, destinations: [ExportDestination], now: Date, calendar: Calendar
+    ) -> (enabled: [ExportDestination], interval: DateInterval?, errors: [ExportRequestValidationError]) {
         var errors: [ExportRequestValidationError] = []
 
         let trimmed = request.name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -180,32 +187,25 @@ public enum ExportRequestValidator {
         }
 
         // GPX requires route-bearing selection: either the toggle with workouts/all-supported, or explicit route/workout IDs.
-        if request.format == .gpx {
-            let metrics = MetricSelectionResolver.resolveMetricIDs(
-                selection: request.selection,
-                includeWorkoutRoutes: request.includeWorkoutRoutes
-            )
-            let hasRoutes = MetricSelectionResolver.shouldIncludeRoutes(
-                metricIDs: metrics,
-                includeWorkoutRoutes: request.includeWorkoutRoutes
-            )
-            if !hasRoutes {
-                errors.append(.gpxRequiresRoutes)
-            }
+        if request.format == .gpx && !ExportReadPlan(request).includeWorkoutRoutes {
+            errors.append(.gpxRequiresRoutes)
         }
 
-        let enabled = destinations.filter { request.destinationIDs.contains($0.id) && $0.isEnabled }
+        let ids = Set(request.destinationIDs)
+        let enabled = destinations.filter { $0.isEnabled && ids.contains($0.id) }
         if enabled.isEmpty {
             errors.append(.noDestinations)
         }
 
+        let interval: DateInterval?
         do {
-            _ = try DateRangeResolver.resolve(request.range, now: now, calendar: calendar)
+            interval = try DateRangeResolver.resolve(request.range, now: now, calendar: calendar)
         } catch {
+            interval = nil
             errors.append(.invalidDateRange(error.localizedDescription))
         }
 
-        return errors
+        return (enabled, interval, errors)
     }
 }
 
@@ -226,6 +226,12 @@ public struct ExportWarning: Codable, Sendable, Hashable, Identifiable {
 }
 
 public struct ExportDocument: Codable, Sendable {
+    // Both synthesized Codable and the incremental file writer use these v1 keys.
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case activitySummaries, appVersion, categoryRecords, electrocardiograms, exportID, generatedAt
+        case includedMetricIDs, quantityRecords, requestedRange, schemaVersion, warnings, workouts
+    }
+
     public let schemaVersion: Int
     public let exportID: UUID
     public let generatedAt: Date
@@ -402,4 +408,59 @@ public struct ExportReport: Sendable {
 
     public var isCompleteSuccess: Bool { outcome == .completeSuccess }
     public var isPartialSuccess: Bool { outcome == .partialSuccess }
+
+    public func addingWarning(_ warning: ExportWarning) -> ExportReport {
+        addingWarnings([warning])
+    }
+
+    public func addingWarnings(_ extra: [ExportWarning]) -> ExportReport {
+        guard !extra.isEmpty else { return self }
+        return ExportReport(
+            exportID: exportID,
+            startedAt: startedAt,
+            completedAt: completedAt,
+            serializedRecordCount: serializedRecordCount,
+            artifactURL: artifactURL,
+            destinationResults: destinationResults,
+            warnings: warnings + extra,
+            outcome: outcome,
+            errorDescription: errorDescription
+        )
+    }
+
+    public func replacingErrorDescription(_ message: String?) -> ExportReport {
+        ExportReport(
+            exportID: exportID,
+            startedAt: startedAt,
+            completedAt: completedAt,
+            serializedRecordCount: serializedRecordCount,
+            artifactURL: artifactURL,
+            destinationResults: destinationResults,
+            warnings: warnings,
+            outcome: outcome,
+            errorDescription: message
+        )
+    }
+
+    public static func cancelled(
+        exportID: UUID,
+        startedAt: Date,
+        completedAt: Date,
+        serializedRecordCount: Int = 0,
+        artifactURL: URL? = nil,
+        destinationResults: [DestinationDeliveryResult] = [],
+        warnings: [ExportWarning] = []
+    ) -> ExportReport {
+        ExportReport(
+            exportID: exportID,
+            startedAt: startedAt,
+            completedAt: completedAt,
+            serializedRecordCount: serializedRecordCount,
+            artifactURL: artifactURL,
+            destinationResults: destinationResults,
+            warnings: warnings,
+            outcome: .cancelled,
+            errorDescription: "Export cancelled."
+        )
+    }
 }

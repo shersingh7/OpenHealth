@@ -78,8 +78,10 @@ struct RESTDestination: ExportDestinationClient {
             urlRequest.setValue(key, forHTTPHeaderField: header)
         }
 
+        try Task.checkCancellation()
         do {
             let (responseData, response) = try await session.upload(for: urlRequest, fromFile: request.artifactURL)
+            try Task.checkCancellation()
             guard let http = response as? HTTPURLResponse else {
                 return DestinationDeliveryOutcome(success: false, errorDescription: "Invalid HTTP response.")
             }
@@ -96,6 +98,9 @@ struct RESTDestination: ExportDestinationClient {
                 errorDescription: "HTTP \(status)"
             )
         } catch {
+            if CancellationDetection.isCancellation(error) {
+                throw CancellationError()
+            }
             AppLogger.export.error("REST delivery failed: \(error.localizedDescription, privacy: .private(mask: .hash))")
             return DestinationDeliveryOutcome(success: false, errorDescription: "Network error")
         }

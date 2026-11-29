@@ -7,79 +7,80 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A15A6AFAE /* AppContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7319C37E /* AppContainer.swift */; };
-		AE0F13602 /* AppTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC018300A /* AppTab.swift */; };
-		AA0D4A2C8 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A531F8B98 /* ContentView.swift */; };
-		A630149B7 /* OpenHealthApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A69A56C2B /* OpenHealthApp.swift */; };
-		AD5A6FF59 /* CSVExportEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C2FDA48 /* CSVExportEncoder.swift */; };
-		A40EE4C76 /* ExportPipelineCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4013136C /* ExportPipelineCoordinator.swift */; };
-		A88A5A02F /* FilenameGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9CA75644 /* FilenameGenerator.swift */; };
-		AD91344E4 /* GPXExportEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADFBD7C7F /* GPXExportEncoder.swift */; };
-		A93708418 /* JSONExportEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8608DB8 /* JSONExportEncoder.swift */; };
-		A339356F1 /* XMLCSVSanitizers.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE4A4F6E2 /* XMLCSVSanitizers.swift */; };
-		AE40A2464 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A833843EB /* AppSettings.swift */; };
-		A17C95AE8 /* AutomationModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADEC20291 /* AutomationModels.swift */; };
-		A97A1BD9B /* DestinationModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A06FDF7E9 /* DestinationModels.swift */; };
-		AE3AF9085 /* ExportHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A97C09BE2 /* ExportHistory.swift */; };
-		A236CA8BD /* ExportModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A33E6001B /* ExportModels.swift */; };
-		ADD91A2A5 /* HealthMetric.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0743543 /* HealthMetric.swift */; };
-		A66ACD457 /* HealthRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = A30CEFE0E /* HealthRecords.swift */; };
-		A165175BD /* AutomationRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1859FF4C /* AutomationRepository.swift */; };
-		AD970E175 /* BackgroundTaskScheduling.swift in Sources */ = {isa = PBXBuildFile; fileRef = A93E4A585 /* BackgroundTaskScheduling.swift */; };
 		A0048734E /* ExportDestinationClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3AB0BE6C /* ExportDestinationClient.swift */; };
-		A81F87039 /* ExportHistoryRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE68071E /* ExportHistoryRepository.swift */; };
-		A44BCE2CD /* HealthDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A347FEB97 /* HealthDataSource.swift */; };
-		A7BB5240B /* SecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADBC16140 /* SecretStore.swift */; };
-		A810333FC /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACA5B5EFD /* SettingsStore.swift */; };
-		A8E31E755 /* ScheduleCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A95D38905 /* ScheduleCalculator.swift */; };
-		AB2ECA796 /* Clock.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A0CBAFC /* Clock.swift */; };
-		A664D38A6 /* DateRangeResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF6F3B3F3 /* DateRangeResolver.swift */; };
-		A8D6E94CB /* PathValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A646CD727 /* PathValidator.swift */; };
-		AF72EF4EE /* URLValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACED55DA3 /* URLValidator.swift */; };
-		A0AB916A3 /* AutomationCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7A2F0041 /* AutomationCoordinator.swift */; };
-		AB67DFA01 /* BGTaskSchedulerClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3D15C602 /* BGTaskSchedulerClient.swift */; };
-		A7FDE3A80 /* NotificationClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD729E04D /* NotificationClient.swift */; };
-		A86EA81EB /* ExportPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D37DC5E /* ExportPipeline.swift */; };
-		A3F58C3EB /* ICloudDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFDCFA971 /* ICloudDestination.swift */; };
-		A30BDA6ED /* LocalFileDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9A7605C8 /* LocalFileDestination.swift */; };
-		A3B2DFDE5 /* RESTDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE41FC05A /* RESTDestination.swift */; };
-		AD5F8773F /* RedirectPolicyDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE1058603 /* RedirectPolicyDelegate.swift */; };
-		ABDD6AEA9 /* HealthKitRecordMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6CB08ED5 /* HealthKitRecordMapper.swift */; };
-		A3762CC97 /* HealthMetricCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0F8C1D04 /* HealthMetricCatalog.swift */; };
-		AB6646E11 /* LiveHealthDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB36DE427 /* LiveHealthDataSource.swift */; };
-		AB58ABFF7 /* WorkoutRouteReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFED1B26D /* WorkoutRouteReader.swift */; };
 		A04F967FF /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D7522D9 /* AppLogger.swift */; };
-		AF30FFD4D /* JSONAutomationRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0A4B3372 /* JSONAutomationRepository.swift */; };
-		AF975EC9F /* JSONExportHistoryRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90A00F2F /* JSONExportHistoryRepository.swift */; };
-		A2901EAF3 /* KeychainSecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8930386A /* KeychainSecretStore.swift */; };
-		AACB4061A /* LegacyAutomationMigrator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A78C776C3 /* LegacyAutomationMigrator.swift */; };
-		AA0BA4099 /* UserDefaultsSettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92CB4D45 /* UserDefaultsSettingsStore.swift */; };
-		A3057EB4A /* OHCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7895A7C /* OHCard.swift */; };
-		A722032F2 /* OHPrimaryButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9D6C9CAA /* OHPrimaryButton.swift */; };
-		A3C005689 /* OHProgressPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A78F6C333 /* OHProgressPanel.swift */; };
-		A16714B9D /* OHStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A875D1BA9 /* OHStateView.swift */; };
-		A6835634D /* OHStatusBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A44F0008C /* OHStatusBadge.swift */; };
-		A31C88CF4 /* OpenHealthTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0F0E6113 /* OpenHealthTheme.swift */; };
-		AB1D1ADE4 /* AutomationEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A55636396 /* AutomationEditorView.swift */; };
-		A46AC6C0A /* AutomationEditorViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7A758C88 /* AutomationEditorViewModel.swift */; };
-		AAEF1212D /* AutomationListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAFAB8D5 /* AutomationListView.swift */; };
-		A72FDCF5B /* AutomationListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A54EEF631 /* AutomationListViewModel.swift */; };
-		A31F37B51 /* DataTypeSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABA1E855D /* DataTypeSelectionView.swift */; };
-		AD9533450 /* DateRangePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A91D694EF /* DateRangePickerView.swift */; };
-		A3821D020 /* DestinationEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEE2FA6FC /* DestinationEditorView.swift */; };
-		A796051CE /* DestinationPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE6A0E158 /* DestinationPickerView.swift */; };
-		AC3EA3E11 /* ExportBuilderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A96071106 /* ExportBuilderView.swift */; };
-		A41024D82 /* ExportResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A34483CD9 /* ExportResultView.swift */; };
-		AA14494C0 /* ExportViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A049DF383 /* ExportViewModel.swift */; };
 		A0A174502 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF18A547F /* HomeView.swift */; };
-		AFDC9F62A /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADF7851C8 /* HomeViewModel.swift */; };
-		AF964E02D /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A83935193 /* OnboardingView.swift */; };
+		A0AB916A3 /* AutomationCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7A2F0041 /* AutomationCoordinator.swift */; };
+		A15A6AFAE /* AppContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7319C37E /* AppContainer.swift */; };
+		A165175BD /* AutomationRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1859FF4C /* AutomationRepository.swift */; };
+		A16714B9D /* OHStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A875D1BA9 /* OHStateView.swift */; };
+		A17C95AE8 /* AutomationModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADEC20291 /* AutomationModels.swift */; };
+		A236CA8BD /* ExportModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A33E6001B /* ExportModels.swift */; };
+		A2901EAF3 /* KeychainSecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8930386A /* KeychainSecretStore.swift */; };
+		A3057EB4A /* OHCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7895A7C /* OHCard.swift */; };
+		A30BDA6ED /* LocalFileDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9A7605C8 /* LocalFileDestination.swift */; };
+		A31C88CF4 /* OpenHealthTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0F0E6113 /* OpenHealthTheme.swift */; };
+		A31F37B51 /* DataTypeSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABA1E855D /* DataTypeSelectionView.swift */; };
+		A339356F1 /* XMLCSVSanitizers.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE4A4F6E2 /* XMLCSVSanitizers.swift */; };
+		A3762CC97 /* HealthMetricCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0F8C1D04 /* HealthMetricCatalog.swift */; };
+		A3821D020 /* DestinationEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEE2FA6FC /* DestinationEditorView.swift */; };
+		A3B2DFDE5 /* RESTDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE41FC05A /* RESTDestination.swift */; };
+		A3C005689 /* OHProgressPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A78F6C333 /* OHProgressPanel.swift */; };
+		A3F58C3EB /* ICloudDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFDCFA971 /* ICloudDestination.swift */; };
+		A40EE4C76 /* ExportPipelineCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4013136C /* ExportPipelineCoordinator.swift */; };
+		A41024D82 /* ExportResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A34483CD9 /* ExportResultView.swift */; };
+		A44BCE2CD /* HealthDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A347FEB97 /* HealthDataSource.swift */; };
+		A46AC6C0A /* AutomationEditorViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7A758C88 /* AutomationEditorViewModel.swift */; };
 		A51515EA4 /* OnboardingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1B5168C /* OnboardingViewModel.swift */; };
-		A5E4E89F4 /* DataCoverageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5B166A8A /* DataCoverageView.swift */; };
-		AC079D028 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB06EB215 /* SettingsView.swift */; };
-		A6FE6440B /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF23FA7DF /* SettingsViewModel.swift */; };
 		A5DDBF56A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AAC13B5EC /* Assets.xcassets */; };
+		A5E4E89F4 /* DataCoverageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5B166A8A /* DataCoverageView.swift */; };
 		A5F1E99A5 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A11E0FEBE /* PrivacyInfo.xcprivacy */; };
+		A630149B7 /* OpenHealthApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A69A56C2B /* OpenHealthApp.swift */; };
+		A664D38A6 /* DateRangeResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF6F3B3F3 /* DateRangeResolver.swift */; };
+		A66ACD457 /* HealthRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = A30CEFE0E /* HealthRecords.swift */; };
+		A6835634D /* OHStatusBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A44F0008C /* OHStatusBadge.swift */; };
+		A6FE6440B /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF23FA7DF /* SettingsViewModel.swift */; };
+		A722032F2 /* OHPrimaryButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9D6C9CAA /* OHPrimaryButton.swift */; };
+		A72FDCF5B /* AutomationListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A54EEF631 /* AutomationListViewModel.swift */; };
+		A796051CE /* DestinationPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE6A0E158 /* DestinationPickerView.swift */; };
+		A7BB5240B /* SecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADBC16140 /* SecretStore.swift */; };
+		A7FDE3A80 /* NotificationClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD729E04D /* NotificationClient.swift */; };
+		A810333FC /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACA5B5EFD /* SettingsStore.swift */; };
+		A81F87039 /* ExportHistoryRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE68071E /* ExportHistoryRepository.swift */; };
+		A86EA81EB /* ExportPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D37DC5E /* ExportPipeline.swift */; };
+		A88A5A02F /* FilenameGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9CA75644 /* FilenameGenerator.swift */; };
+		A8D6E94CB /* PathValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A646CD727 /* PathValidator.swift */; };
+		A8E31E755 /* ScheduleCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A95D38905 /* ScheduleCalculator.swift */; };
+		A93708418 /* JSONExportEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8608DB8 /* JSONExportEncoder.swift */; };
+		A97A1BD9B /* DestinationModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A06FDF7E9 /* DestinationModels.swift */; };
+		AA0BA4099 /* UserDefaultsSettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92CB4D45 /* UserDefaultsSettingsStore.swift */; };
+		AA0D4A2C8 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A531F8B98 /* ContentView.swift */; };
+		AA14494C0 /* ExportViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A049DF383 /* ExportViewModel.swift */; };
+		AACB4061A /* LegacyAutomationMigrator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A78C776C3 /* LegacyAutomationMigrator.swift */; };
+		AAEF1212D /* AutomationListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAFAB8D5 /* AutomationListView.swift */; };
+		AB1D1ADE4 /* AutomationEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A55636396 /* AutomationEditorView.swift */; };
+		AB2ECA796 /* Clock.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A0CBAFC /* Clock.swift */; };
+		AB58ABFF7 /* WorkoutRouteReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFED1B26D /* WorkoutRouteReader.swift */; };
+		AB6646E11 /* LiveHealthDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB36DE427 /* LiveHealthDataSource.swift */; };
+		AB67DFA01 /* BGTaskSchedulerClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3D15C602 /* BGTaskSchedulerClient.swift */; };
+		ABDD6AEA9 /* HealthKitRecordMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6CB08ED5 /* HealthKitRecordMapper.swift */; };
+		AC079D028 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB06EB215 /* SettingsView.swift */; };
+		AC3EA3E11 /* ExportBuilderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A96071106 /* ExportBuilderView.swift */; };
+		AD5A6FF59 /* CSVExportEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C2FDA48 /* CSVExportEncoder.swift */; };
+		AD5F8773F /* RedirectPolicyDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE1058603 /* RedirectPolicyDelegate.swift */; };
+		AD91344E4 /* GPXExportEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADFBD7C7F /* GPXExportEncoder.swift */; };
+		AD9533450 /* DateRangePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A91D694EF /* DateRangePickerView.swift */; };
+		AD970E175 /* BackgroundTaskScheduling.swift in Sources */ = {isa = PBXBuildFile; fileRef = A93E4A585 /* BackgroundTaskScheduling.swift */; };
+		ADD91A2A5 /* HealthMetric.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0743543 /* HealthMetric.swift */; };
+		AE0F13602 /* AppTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC018300A /* AppTab.swift */; };
+		AE3AF9085 /* ExportHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A97C09BE2 /* ExportHistory.swift */; };
+		AE40A2464 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A833843EB /* AppSettings.swift */; };
+		AF30FFD4D /* JSONAutomationRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0A4B3372 /* JSONAutomationRepository.swift */; };
+		AF72EF4EE /* URLValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACED55DA3 /* URLValidator.swift */; };
+		AF964E02D /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A83935193 /* OnboardingView.swift */; };
+		AF975EC9F /* JSONExportHistoryRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90A00F2F /* JSONExportHistoryRepository.swift */; };
+		AFDC9F62A /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADF7851C8 /* HomeViewModel.swift */; };
+		B03ARTIFACT1 /* BufferedArtifactWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F03ARTIFACT1 /* BufferedArtifactWriter.swift */; };
 		B01METRIC1 /* MetricSelectionResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01METRIC1 /* MetricSelectionResolver.swift */; };
 		B02HYDRATE1 /* ScheduleHydration.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02HYDRATE1 /* ScheduleHydration.swift */; };
 		B03PROTECT1 /* ProtectedFileIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = F03PROTECT1 /* ProtectedFileIO.swift */; };
@@ -87,84 +88,94 @@
 		B05SENSHEAD1 /* SensitiveHeaderDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = F05SENSHEAD1 /* SensitiveHeaderDetector.swift */; };
 		B06INMEMORY1 /* InMemoryRepositories.swift in Sources */ = {isa = PBXBuildFile; fileRef = F06INMEMORY1 /* InMemoryRepositories.swift */; };
 		B07STAGED1 /* StagedSecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F07STAGED1 /* StagedSecretStore.swift */; };
+		B08CAPAB01 /* BuildCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = F08CAPAB01 /* BuildCapabilities.swift */; };
+		B09CANCEL1 /* CancellableQueryState.swift in Sources */ = {isa = PBXBuildFile; fileRef = F09CANCEL1 /* CancellableQueryState.swift */; };
+		B10GATE001 /* AutomationExecutionGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10GATE001 /* AutomationExecutionGate.swift */; };
+		B11SAFETY1 /* ExportSafetyPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11SAFETY1 /* ExportSafetyPolicy.swift */; };
+		B12RUNNER1 /* ExportRunning.swift in Sources */ = {isa = PBXBuildFile; fileRef = F12RUNNER1 /* ExportRunning.swift */; };
+		B13NOTIFY1 /* AutomationNotifying.swift in Sources */ = {isa = PBXBuildFile; fileRef = F13NOTIFY1 /* AutomationNotifying.swift */; };
+		B14HKEXEC1 /* HealthKitQueryExecutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F14HKEXEC1 /* HealthKitQueryExecutor.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		A7319C37E /* AppContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContainer.swift; sourceTree = "<group>"; };
-		AC018300A /* AppTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTab.swift; sourceTree = "<group>"; };
-		A531F8B98 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		A69A56C2B /* OpenHealthApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenHealthApp.swift; sourceTree = "<group>"; };
-		A7C2FDA48 /* CSVExportEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVExportEncoder.swift; sourceTree = "<group>"; };
-		A4013136C /* ExportPipelineCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportPipelineCoordinator.swift; sourceTree = "<group>"; };
-		A9CA75644 /* FilenameGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilenameGenerator.swift; sourceTree = "<group>"; };
-		ADFBD7C7F /* GPXExportEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXExportEncoder.swift; sourceTree = "<group>"; };
-		AD8608DB8 /* JSONExportEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONExportEncoder.swift; sourceTree = "<group>"; };
-		AE4A4F6E2 /* XMLCSVSanitizers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XMLCSVSanitizers.swift; sourceTree = "<group>"; };
-		A833843EB /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
-		ADEC20291 /* AutomationModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationModels.swift; sourceTree = "<group>"; };
-		A06FDF7E9 /* DestinationModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationModels.swift; sourceTree = "<group>"; };
-		A97C09BE2 /* ExportHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportHistory.swift; sourceTree = "<group>"; };
-		A33E6001B /* ExportModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportModels.swift; sourceTree = "<group>"; };
-		AA0743543 /* HealthMetric.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthMetric.swift; sourceTree = "<group>"; };
-		A30CEFE0E /* HealthRecords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthRecords.swift; sourceTree = "<group>"; };
-		A1859FF4C /* AutomationRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationRepository.swift; sourceTree = "<group>"; };
-		A93E4A585 /* BackgroundTaskScheduling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundTaskScheduling.swift; sourceTree = "<group>"; };
-		A3AB0BE6C /* ExportDestinationClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportDestinationClient.swift; sourceTree = "<group>"; };
-		ACE68071E /* ExportHistoryRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportHistoryRepository.swift; sourceTree = "<group>"; };
-		A347FEB97 /* HealthDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthDataSource.swift; sourceTree = "<group>"; };
-		ADBC16140 /* SecretStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretStore.swift; sourceTree = "<group>"; };
-		ACA5B5EFD /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
-		A95D38905 /* ScheduleCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleCalculator.swift; sourceTree = "<group>"; };
-		A1A0CBAFC /* Clock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Clock.swift; sourceTree = "<group>"; };
-		AF6F3B3F3 /* DateRangeResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateRangeResolver.swift; sourceTree = "<group>"; };
-		A646CD727 /* PathValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PathValidator.swift; sourceTree = "<group>"; };
-		ACED55DA3 /* URLValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLValidator.swift; sourceTree = "<group>"; };
-		A7A2F0041 /* AutomationCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationCoordinator.swift; sourceTree = "<group>"; };
-		A3D15C602 /* BGTaskSchedulerClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BGTaskSchedulerClient.swift; sourceTree = "<group>"; };
-		AD729E04D /* NotificationClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationClient.swift; sourceTree = "<group>"; };
-		A1D37DC5E /* ExportPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportPipeline.swift; sourceTree = "<group>"; };
-		AFDCFA971 /* ICloudDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICloudDestination.swift; sourceTree = "<group>"; };
-		A9A7605C8 /* LocalFileDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFileDestination.swift; sourceTree = "<group>"; };
-		AE41FC05A /* RESTDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RESTDestination.swift; sourceTree = "<group>"; };
-		AE1058603 /* RedirectPolicyDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedirectPolicyDelegate.swift; sourceTree = "<group>"; };
-		A6CB08ED5 /* HealthKitRecordMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitRecordMapper.swift; sourceTree = "<group>"; };
-		A0F8C1D04 /* HealthMetricCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthMetricCatalog.swift; sourceTree = "<group>"; };
-		AB36DE427 /* LiveHealthDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveHealthDataSource.swift; sourceTree = "<group>"; };
-		AFED1B26D /* WorkoutRouteReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutRouteReader.swift; sourceTree = "<group>"; };
-		A2D7522D9 /* AppLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogger.swift; sourceTree = "<group>"; };
-		A0A4B3372 /* JSONAutomationRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONAutomationRepository.swift; sourceTree = "<group>"; };
-		A90A00F2F /* JSONExportHistoryRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONExportHistoryRepository.swift; sourceTree = "<group>"; };
-		A8930386A /* KeychainSecretStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSecretStore.swift; sourceTree = "<group>"; };
-		A78C776C3 /* LegacyAutomationMigrator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyAutomationMigrator.swift; sourceTree = "<group>"; };
-		A92CB4D45 /* UserDefaultsSettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsSettingsStore.swift; sourceTree = "<group>"; };
-		AD7895A7C /* OHCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OHCard.swift; sourceTree = "<group>"; };
-		A9D6C9CAA /* OHPrimaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OHPrimaryButton.swift; sourceTree = "<group>"; };
-		A78F6C333 /* OHProgressPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OHProgressPanel.swift; sourceTree = "<group>"; };
-		A875D1BA9 /* OHStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OHStateView.swift; sourceTree = "<group>"; };
-		A44F0008C /* OHStatusBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OHStatusBadge.swift; sourceTree = "<group>"; };
-		A0F0E6113 /* OpenHealthTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenHealthTheme.swift; sourceTree = "<group>"; };
-		A55636396 /* AutomationEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationEditorView.swift; sourceTree = "<group>"; };
-		A7A758C88 /* AutomationEditorViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationEditorViewModel.swift; sourceTree = "<group>"; };
-		AAAFAB8D5 /* AutomationListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationListView.swift; sourceTree = "<group>"; };
-		A54EEF631 /* AutomationListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationListViewModel.swift; sourceTree = "<group>"; };
-		ABA1E855D /* DataTypeSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataTypeSelectionView.swift; sourceTree = "<group>"; };
-		A91D694EF /* DateRangePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateRangePickerView.swift; sourceTree = "<group>"; };
-		AEE2FA6FC /* DestinationEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationEditorView.swift; sourceTree = "<group>"; };
-		AE6A0E158 /* DestinationPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationPickerView.swift; sourceTree = "<group>"; };
-		A96071106 /* ExportBuilderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportBuilderView.swift; sourceTree = "<group>"; };
-		A34483CD9 /* ExportResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportResultView.swift; sourceTree = "<group>"; };
 		A049DF383 /* ExportViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportViewModel.swift; sourceTree = "<group>"; };
-		AF18A547F /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
-		ADF7851C8 /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
-		A83935193 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
-		AD1B5168C /* OnboardingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModel.swift; sourceTree = "<group>"; };
-		A5B166A8A /* DataCoverageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataCoverageView.swift; sourceTree = "<group>"; };
-		AB06EB215 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		AF23FA7DF /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
-		AAC13B5EC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A06FDF7E9 /* DestinationModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationModels.swift; sourceTree = "<group>"; };
+		A0A4B3372 /* JSONAutomationRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONAutomationRepository.swift; sourceTree = "<group>"; };
+		A0F0E6113 /* OpenHealthTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenHealthTheme.swift; sourceTree = "<group>"; };
+		A0F8C1D04 /* HealthMetricCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthMetricCatalog.swift; sourceTree = "<group>"; };
 		A11E0FEBE /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		BBINFO01 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A1859FF4C /* AutomationRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationRepository.swift; sourceTree = "<group>"; };
+		A1A0CBAFC /* Clock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Clock.swift; sourceTree = "<group>"; };
+		A1D37DC5E /* ExportPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportPipeline.swift; sourceTree = "<group>"; };
+		A2D7522D9 /* AppLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogger.swift; sourceTree = "<group>"; };
+		A30CEFE0E /* HealthRecords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthRecords.swift; sourceTree = "<group>"; };
+		A33E6001B /* ExportModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportModels.swift; sourceTree = "<group>"; };
+		A34483CD9 /* ExportResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportResultView.swift; sourceTree = "<group>"; };
+		A347FEB97 /* HealthDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthDataSource.swift; sourceTree = "<group>"; };
+		A3AB0BE6C /* ExportDestinationClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportDestinationClient.swift; sourceTree = "<group>"; };
+		A3D15C602 /* BGTaskSchedulerClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BGTaskSchedulerClient.swift; sourceTree = "<group>"; };
+		A4013136C /* ExportPipelineCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportPipelineCoordinator.swift; sourceTree = "<group>"; };
+		A44F0008C /* OHStatusBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OHStatusBadge.swift; sourceTree = "<group>"; };
+		A531F8B98 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A54EEF631 /* AutomationListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationListViewModel.swift; sourceTree = "<group>"; };
+		A55636396 /* AutomationEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationEditorView.swift; sourceTree = "<group>"; };
+		A5B166A8A /* DataCoverageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataCoverageView.swift; sourceTree = "<group>"; };
+		A646CD727 /* PathValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PathValidator.swift; sourceTree = "<group>"; };
+		A69A56C2B /* OpenHealthApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenHealthApp.swift; sourceTree = "<group>"; };
+		A6CB08ED5 /* HealthKitRecordMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitRecordMapper.swift; sourceTree = "<group>"; };
+		A7319C37E /* AppContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContainer.swift; sourceTree = "<group>"; };
+		A78C776C3 /* LegacyAutomationMigrator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyAutomationMigrator.swift; sourceTree = "<group>"; };
+		A78F6C333 /* OHProgressPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OHProgressPanel.swift; sourceTree = "<group>"; };
+		A7A2F0041 /* AutomationCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationCoordinator.swift; sourceTree = "<group>"; };
+		A7A758C88 /* AutomationEditorViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationEditorViewModel.swift; sourceTree = "<group>"; };
+		A7C2FDA48 /* CSVExportEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVExportEncoder.swift; sourceTree = "<group>"; };
+		A833843EB /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		A83935193 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		A875D1BA9 /* OHStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OHStateView.swift; sourceTree = "<group>"; };
+		A8930386A /* KeychainSecretStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSecretStore.swift; sourceTree = "<group>"; };
+		A90A00F2F /* JSONExportHistoryRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONExportHistoryRepository.swift; sourceTree = "<group>"; };
+		A91D694EF /* DateRangePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateRangePickerView.swift; sourceTree = "<group>"; };
+		A92CB4D45 /* UserDefaultsSettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsSettingsStore.swift; sourceTree = "<group>"; };
+		A93E4A585 /* BackgroundTaskScheduling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundTaskScheduling.swift; sourceTree = "<group>"; };
+		A95D38905 /* ScheduleCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleCalculator.swift; sourceTree = "<group>"; };
+		A96071106 /* ExportBuilderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportBuilderView.swift; sourceTree = "<group>"; };
+		A97C09BE2 /* ExportHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportHistory.swift; sourceTree = "<group>"; };
+		A9A7605C8 /* LocalFileDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFileDestination.swift; sourceTree = "<group>"; };
+		A9CA75644 /* FilenameGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilenameGenerator.swift; sourceTree = "<group>"; };
+		A9D6C9CAA /* OHPrimaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OHPrimaryButton.swift; sourceTree = "<group>"; };
+		AA0743543 /* HealthMetric.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthMetric.swift; sourceTree = "<group>"; };
+		AAAFAB8D5 /* AutomationListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationListView.swift; sourceTree = "<group>"; };
+		AAC13B5EC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AB06EB215 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		AB36DE427 /* LiveHealthDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveHealthDataSource.swift; sourceTree = "<group>"; };
+		ABA1E855D /* DataTypeSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataTypeSelectionView.swift; sourceTree = "<group>"; };
+		AC018300A /* AppTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTab.swift; sourceTree = "<group>"; };
+		ACA5B5EFD /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
+		ACE68071E /* ExportHistoryRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportHistoryRepository.swift; sourceTree = "<group>"; };
+		ACED55DA3 /* URLValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLValidator.swift; sourceTree = "<group>"; };
+		AD1B5168C /* OnboardingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModel.swift; sourceTree = "<group>"; };
+		AD729E04D /* NotificationClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationClient.swift; sourceTree = "<group>"; };
+		AD7895A7C /* OHCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OHCard.swift; sourceTree = "<group>"; };
+		AD8608DB8 /* JSONExportEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONExportEncoder.swift; sourceTree = "<group>"; };
+		ADBC16140 /* SecretStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretStore.swift; sourceTree = "<group>"; };
+		ADEC20291 /* AutomationModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationModels.swift; sourceTree = "<group>"; };
+		ADF7851C8 /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
+		ADFBD7C7F /* GPXExportEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXExportEncoder.swift; sourceTree = "<group>"; };
+		AE1058603 /* RedirectPolicyDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedirectPolicyDelegate.swift; sourceTree = "<group>"; };
+		AE41FC05A /* RESTDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RESTDestination.swift; sourceTree = "<group>"; };
+		AE4A4F6E2 /* XMLCSVSanitizers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XMLCSVSanitizers.swift; sourceTree = "<group>"; };
+		AE6A0E158 /* DestinationPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationPickerView.swift; sourceTree = "<group>"; };
+		AEE2FA6FC /* DestinationEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationEditorView.swift; sourceTree = "<group>"; };
+		AF18A547F /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		AF23FA7DF /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
+		AF6F3B3F3 /* DateRangeResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateRangeResolver.swift; sourceTree = "<group>"; };
+		AFDCFA971 /* ICloudDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICloudDestination.swift; sourceTree = "<group>"; };
+		AFED1B26D /* WorkoutRouteReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutRouteReader.swift; sourceTree = "<group>"; };
+		BBAPP0001 /* OpenHealth.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenHealth.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BBENTL01 /* OpenHealth.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OpenHealth.entitlements; sourceTree = "<group>"; };
+		BBENTL02 /* OpenHealthPersonal.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OpenHealthPersonal.entitlements; sourceTree = "<group>"; };
+		BBINFO01 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F03ARTIFACT1 /* BufferedArtifactWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BufferedArtifactWriter.swift; sourceTree = "<group>"; };
 		F01METRIC1 /* MetricSelectionResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricSelectionResolver.swift; sourceTree = "<group>"; };
 		F02HYDRATE1 /* ScheduleHydration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleHydration.swift; sourceTree = "<group>"; };
 		F03PROTECT1 /* ProtectedFileIO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtectedFileIO.swift; sourceTree = "<group>"; };
@@ -172,7 +183,13 @@
 		F05SENSHEAD1 /* SensitiveHeaderDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensitiveHeaderDetector.swift; sourceTree = "<group>"; };
 		F06INMEMORY1 /* InMemoryRepositories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InMemoryRepositories.swift; sourceTree = "<group>"; };
 		F07STAGED1 /* StagedSecretStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StagedSecretStore.swift; sourceTree = "<group>"; };
-		BBAPP0001 /* OpenHealth.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenHealth.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F08CAPAB01 /* BuildCapabilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildCapabilities.swift; sourceTree = "<group>"; };
+		F09CANCEL1 /* CancellableQueryState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CancellableQueryState.swift; sourceTree = "<group>"; };
+		F10GATE001 /* AutomationExecutionGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationExecutionGate.swift; sourceTree = "<group>"; };
+		F11SAFETY1 /* ExportSafetyPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportSafetyPolicy.swift; sourceTree = "<group>"; };
+		F12RUNNER1 /* ExportRunning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportRunning.swift; sourceTree = "<group>"; };
+		F13NOTIFY1 /* AutomationNotifying.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationNotifying.swift; sourceTree = "<group>"; };
+		F14HKEXEC1 /* HealthKitQueryExecutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitQueryExecutor.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -186,68 +203,11 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		ROOT0001 = {
-			isa = PBXGroup;
-			children = (
-				GAC863F34 /* App */,
-				G83168E6C /* Core */,
-				GCBA4F4CE /* Infrastructure */,
-				G6E79C9C8 /* DesignSystem */,
-				G98F770B0 /* Features */,
-				GDDCF50C2 /* Resources */,
-				PROD0001 /* Products */,
-			);
-			sourceTree = "<group>";
-		};
-		PROD0001 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				BBAPP0001 /* OpenHealth.app */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-		GAC863F34 /* App */ = {
-			isa = PBXGroup;
-			children = (
-				A7319C37E /* AppContainer.swift */,
-				AC018300A /* AppTab.swift */,
-				A531F8B98 /* ContentView.swift */,
-				A69A56C2B /* OpenHealthApp.swift */,
-			);
-			path = App;
-			sourceTree = "<group>";
-		};
-		G83168E6C /* Core */ = {
-			isa = PBXGroup;
-			children = (
-				GE151EF6C /* Export */,
-				G02C6B47B /* Models */,
-				G9008ED98 /* Protocols */,
-				G53E7A203 /* Scheduling */,
-				G552C6BAF /* Utilities */,
-			);
-			path = Core;
-			sourceTree = "<group>";
-		};
-		GE151EF6C /* Export */ = {
-			isa = PBXGroup;
-			children = (
-				A7C2FDA48 /* CSVExportEncoder.swift */,
-				A4013136C /* ExportPipelineCoordinator.swift */,
-				A9CA75644 /* FilenameGenerator.swift */,
-				ADFBD7C7F /* GPXExportEncoder.swift */,
-				AD8608DB8 /* JSONExportEncoder.swift */,
-				F01METRIC1 /* MetricSelectionResolver.swift */,
-				AE4A4F6E2 /* XMLCSVSanitizers.swift */,
-			);
-			path = Export;
-			sourceTree = "<group>";
-		};
 		G02C6B47B /* Models */ = {
 			isa = PBXGroup;
 			children = (
 				A833843EB /* AppSettings.swift */,
+				F08CAPAB01 /* BuildCapabilities.swift */,
 				ADEC20291 /* AutomationModels.swift */,
 				A06FDF7E9 /* DestinationModels.swift */,
 				A97C09BE2 /* ExportHistory.swift */,
@@ -258,18 +218,45 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
-		G9008ED98 /* Protocols */ = {
+		G2666A25A /* Home */ = {
 			isa = PBXGroup;
 			children = (
-				A1859FF4C /* AutomationRepository.swift */,
-				A93E4A585 /* BackgroundTaskScheduling.swift */,
-				A3AB0BE6C /* ExportDestinationClient.swift */,
-				ACE68071E /* ExportHistoryRepository.swift */,
-				A347FEB97 /* HealthDataSource.swift */,
-				ADBC16140 /* SecretStore.swift */,
-				ACA5B5EFD /* SettingsStore.swift */,
+				AF18A547F /* HomeView.swift */,
+				ADF7851C8 /* HomeViewModel.swift */,
 			);
-			path = Protocols;
+			path = Home;
+			sourceTree = "<group>";
+		};
+		G313391B7 /* Automation */ = {
+			isa = PBXGroup;
+			children = (
+				A3D15C602 /* BGTaskSchedulerClient.swift */,
+				AD729E04D /* NotificationClient.swift */,
+			);
+			path = Automation;
+			sourceTree = "<group>";
+		};
+		G3980924A /* Automations */ = {
+			isa = PBXGroup;
+			children = (
+				A55636396 /* AutomationEditorView.swift */,
+				A7A758C88 /* AutomationEditorViewModel.swift */,
+				AAAFAB8D5 /* AutomationListView.swift */,
+				A54EEF631 /* AutomationListViewModel.swift */,
+			);
+			path = Automations;
+			sourceTree = "<group>";
+		};
+		G52C2CEFC /* Export */ = {
+			isa = PBXGroup;
+			children = (
+				A1D37DC5E /* ExportPipeline.swift */,
+				AFDCFA971 /* ICloudDestination.swift */,
+				A9A7605C8 /* LocalFileDestination.swift */,
+				AE41FC05A /* RESTDestination.swift */,
+				AE1058603 /* RedirectPolicyDelegate.swift */,
+			);
+			path = Export;
 			sourceTree = "<group>";
 		};
 		G53E7A203 /* Scheduling */ = {
@@ -285,6 +272,7 @@
 			isa = PBXGroup;
 			children = (
 				A1A0CBAFC /* Clock.swift */,
+				F09CANCEL1 /* CancellableQueryState.swift */,
 				AF6F3B3F3 /* DateRangeResolver.swift */,
 				A646CD727 /* PathValidator.swift */,
 				F03PROTECT1 /* ProtectedFileIO.swift */,
@@ -294,6 +282,15 @@
 				ACED55DA3 /* URLValidator.swift */,
 			);
 			path = Utilities;
+			sourceTree = "<group>";
+		};
+		G68A607F6 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				A83935193 /* OnboardingView.swift */,
+				AD1B5168C /* OnboardingViewModel.swift */,
+			);
+			path = Onboarding;
 			sourceTree = "<group>";
 		};
 		G6E79C9C8 /* DesignSystem */ = {
@@ -309,27 +306,14 @@
 			path = DesignSystem;
 			sourceTree = "<group>";
 		};
-		G98F770B0 /* Features */ = {
+		G7D4E82BC /* Settings */ = {
 			isa = PBXGroup;
 			children = (
-				G3980924A /* Automations */,
-				G80EB57D0 /* Export */,
-				G2666A25A /* Home */,
-				G68A607F6 /* Onboarding */,
-				G7D4E82BC /* Settings */,
+				A5B166A8A /* DataCoverageView.swift */,
+				AB06EB215 /* SettingsView.swift */,
+				AF23FA7DF /* SettingsViewModel.swift */,
 			);
-			path = Features;
-			sourceTree = "<group>";
-		};
-		G3980924A /* Automations */ = {
-			isa = PBXGroup;
-			children = (
-				A55636396 /* AutomationEditorView.swift */,
-				A7A758C88 /* AutomationEditorViewModel.swift */,
-				AAAFAB8D5 /* AutomationListView.swift */,
-				A54EEF631 /* AutomationListViewModel.swift */,
-			);
-			path = Automations;
+			path = Settings;
 			sourceTree = "<group>";
 		};
 		G80EB57D0 /* Export */ = {
@@ -346,85 +330,45 @@
 			path = Export;
 			sourceTree = "<group>";
 		};
-		G2666A25A /* Home */ = {
+		G83168E6C /* Core */ = {
 			isa = PBXGroup;
 			children = (
-				AF18A547F /* HomeView.swift */,
-				ADF7851C8 /* HomeViewModel.swift */,
+				GAUTOMCORE /* Automation */,
+				GE151EF6C /* Export */,
+				G02C6B47B /* Models */,
+				G9008ED98 /* Protocols */,
+				G53E7A203 /* Scheduling */,
+				G552C6BAF /* Utilities */,
 			);
-			path = Home;
+			path = Core;
 			sourceTree = "<group>";
 		};
-		G68A607F6 /* Onboarding */ = {
+		G9008ED98 /* Protocols */ = {
 			isa = PBXGroup;
 			children = (
-				A83935193 /* OnboardingView.swift */,
-				AD1B5168C /* OnboardingViewModel.swift */,
+				A1859FF4C /* AutomationRepository.swift */,
+				F13NOTIFY1 /* AutomationNotifying.swift */,
+				A93E4A585 /* BackgroundTaskScheduling.swift */,
+				A3AB0BE6C /* ExportDestinationClient.swift */,
+				F12RUNNER1 /* ExportRunning.swift */,
+				ACE68071E /* ExportHistoryRepository.swift */,
+				A347FEB97 /* HealthDataSource.swift */,
+				ADBC16140 /* SecretStore.swift */,
+				ACA5B5EFD /* SettingsStore.swift */,
 			);
-			path = Onboarding;
+			path = Protocols;
 			sourceTree = "<group>";
 		};
-		G7D4E82BC /* Settings */ = {
+		G98F770B0 /* Features */ = {
 			isa = PBXGroup;
 			children = (
-				A5B166A8A /* DataCoverageView.swift */,
-				AB06EB215 /* SettingsView.swift */,
-				AF23FA7DF /* SettingsViewModel.swift */,
+				G3980924A /* Automations */,
+				G80EB57D0 /* Export */,
+				G2666A25A /* Home */,
+				G68A607F6 /* Onboarding */,
+				G7D4E82BC /* Settings */,
 			);
-			path = Settings;
-			sourceTree = "<group>";
-		};
-		GCBA4F4CE /* Infrastructure */ = {
-			isa = PBXGroup;
-			children = (
-				G313391B7 /* Automation */,
-				G52C2CEFC /* Export */,
-				GBDFB2638 /* HealthKit */,
-				GE4788A66 /* Logging */,
-				G9941BC83 /* Persistence */,
-			);
-			path = Infrastructure;
-			sourceTree = "<group>";
-		};
-		G313391B7 /* Automation */ = {
-			isa = PBXGroup;
-			children = (
-				A7A2F0041 /* AutomationCoordinator.swift */,
-				A3D15C602 /* BGTaskSchedulerClient.swift */,
-				AD729E04D /* NotificationClient.swift */,
-			);
-			path = Automation;
-			sourceTree = "<group>";
-		};
-		G52C2CEFC /* Export */ = {
-			isa = PBXGroup;
-			children = (
-				A1D37DC5E /* ExportPipeline.swift */,
-				AFDCFA971 /* ICloudDestination.swift */,
-				A9A7605C8 /* LocalFileDestination.swift */,
-				AE41FC05A /* RESTDestination.swift */,
-				AE1058603 /* RedirectPolicyDelegate.swift */,
-			);
-			path = Export;
-			sourceTree = "<group>";
-		};
-		GBDFB2638 /* HealthKit */ = {
-			isa = PBXGroup;
-			children = (
-				A6CB08ED5 /* HealthKitRecordMapper.swift */,
-				A0F8C1D04 /* HealthMetricCatalog.swift */,
-				AB36DE427 /* LiveHealthDataSource.swift */,
-				AFED1B26D /* WorkoutRouteReader.swift */,
-			);
-			path = HealthKit;
-			sourceTree = "<group>";
-		};
-		GE4788A66 /* Logging */ = {
-			isa = PBXGroup;
-			children = (
-				A2D7522D9 /* AppLogger.swift */,
-			);
-			path = Logging;
+			path = Features;
 			sourceTree = "<group>";
 		};
 		G9941BC83 /* Persistence */ = {
@@ -440,15 +384,105 @@
 			path = Persistence;
 			sourceTree = "<group>";
 		};
+		GAC863F34 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A7319C37E /* AppContainer.swift */,
+				AC018300A /* AppTab.swift */,
+				A531F8B98 /* ContentView.swift */,
+				A69A56C2B /* OpenHealthApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		GAUTOMCORE /* Automation */ = {
+			isa = PBXGroup;
+			children = (
+				A7A2F0041 /* AutomationCoordinator.swift */,
+				F10GATE001 /* AutomationExecutionGate.swift */,
+			);
+			path = Automation;
+			sourceTree = "<group>";
+		};
+		GBDFB2638 /* HealthKit */ = {
+			isa = PBXGroup;
+			children = (
+				A6CB08ED5 /* HealthKitRecordMapper.swift */,
+				F14HKEXEC1 /* HealthKitQueryExecutor.swift */,
+				A0F8C1D04 /* HealthMetricCatalog.swift */,
+				AB36DE427 /* LiveHealthDataSource.swift */,
+				AFED1B26D /* WorkoutRouteReader.swift */,
+			);
+			path = HealthKit;
+			sourceTree = "<group>";
+		};
+		GCBA4F4CE /* Infrastructure */ = {
+			isa = PBXGroup;
+			children = (
+				G313391B7 /* Automation */,
+				G52C2CEFC /* Export */,
+				GBDFB2638 /* HealthKit */,
+				GE4788A66 /* Logging */,
+				G9941BC83 /* Persistence */,
+			);
+			path = Infrastructure;
+			sourceTree = "<group>";
+		};
 		GDDCF50C2 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
 				AAC13B5EC /* Assets.xcassets */,
 				BBINFO01 /* Info.plist */,
 				BBENTL01 /* OpenHealth.entitlements */,
+				BBENTL02 /* OpenHealthPersonal.entitlements */,
 				A11E0FEBE /* PrivacyInfo.xcprivacy */,
 			);
 			path = Resources;
+			sourceTree = "<group>";
+		};
+		GE151EF6C /* Export */ = {
+			isa = PBXGroup;
+			children = (
+				A7C2FDA48 /* CSVExportEncoder.swift */,
+				A4013136C /* ExportPipelineCoordinator.swift */,
+				A9CA75644 /* FilenameGenerator.swift */,
+				ADFBD7C7F /* GPXExportEncoder.swift */,
+				AD8608DB8 /* JSONExportEncoder.swift */,
+				F03ARTIFACT1 /* BufferedArtifactWriter.swift */,
+				F01METRIC1 /* MetricSelectionResolver.swift */,
+				F11SAFETY1 /* ExportSafetyPolicy.swift */,
+				AE4A4F6E2 /* XMLCSVSanitizers.swift */,
+			);
+			path = Export;
+			sourceTree = "<group>";
+		};
+		GE4788A66 /* Logging */ = {
+			isa = PBXGroup;
+			children = (
+				A2D7522D9 /* AppLogger.swift */,
+			);
+			path = Logging;
+			sourceTree = "<group>";
+		};
+		PROD0001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BBAPP0001 /* OpenHealth.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		ROOT0001 = {
+			isa = PBXGroup;
+			children = (
+				GAC863F34 /* App */,
+				G83168E6C /* Core */,
+				GCBA4F4CE /* Infrastructure */,
+				G6E79C9C8 /* DesignSystem */,
+				G98F770B0 /* Features */,
+				GDDCF50C2 /* Resources */,
+				PROD0001 /* Products */,
+			);
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -555,8 +589,16 @@
 				B05SENSHEAD1 /* SensitiveHeaderDetector.swift in Sources */,
 				B07STAGED1 /* StagedSecretStore.swift in Sources */,
 				AF72EF4EE /* URLValidator.swift in Sources */,
+				B03ARTIFACT1 /* BufferedArtifactWriter.swift in Sources */,
 				B01METRIC1 /* MetricSelectionResolver.swift in Sources */,
+				B11SAFETY1 /* ExportSafetyPolicy.swift in Sources */,
+				B08CAPAB01 /* BuildCapabilities.swift in Sources */,
+				B09CANCEL1 /* CancellableQueryState.swift in Sources */,
+				B10GATE001 /* AutomationExecutionGate.swift in Sources */,
+				B12RUNNER1 /* ExportRunning.swift in Sources */,
+				B13NOTIFY1 /* AutomationNotifying.swift in Sources */,
 				A0AB916A3 /* AutomationCoordinator.swift in Sources */,
+				B14HKEXEC1 /* HealthKitQueryExecutor.swift in Sources */,
 				AB67DFA01 /* BGTaskSchedulerClient.swift in Sources */,
 				A7FDE3A80 /* NotificationClient.swift in Sources */,
 				A86EA81EB /* ExportPipeline.swift in Sources */,
@@ -605,6 +647,63 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
+		DBGPERSP1 /* PersonalDebug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG OPENHEALTH_PERSONAL $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = PersonalDebug;
+		};
+		DBGPERST1 /* PersonalDebug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Resources/OpenHealthPersonal.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Resources/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = OpenHealth;
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "OpenHealth reads the Apple Health data you allow so it can export files to destinations you choose. OpenHealth does not collect your data.";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UIRequiredDeviceCapabilities = "arm64 healthkit";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shersingh7.openhealth;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG OPENHEALTH_PERSONAL $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = PersonalDebug;
+		};
 		DBGPROJ1 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -628,21 +727,6 @@
 			};
 			name = Debug;
 		};
-		RELPROJ1 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				SDKROOT = iphoneos;
-				SWIFT_COMPILATION_MODE = wholemodule;
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
-		};
 		DBGTGT01 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -655,7 +739,12 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = OpenHealth;
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "OpenHealth reads the Apple Health data you allow so it can export files to destinations you choose. OpenHealth does not collect your data.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UIRequiredDeviceCapabilities = "arm64 healthkit";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -671,6 +760,71 @@
 			};
 			name = Debug;
 		};
+		RELPERSP1 /* PersonalRelease */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "OPENHEALTH_PERSONAL $(inherited)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = PersonalRelease;
+		};
+		RELPERST1 /* PersonalRelease */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Resources/OpenHealthPersonal.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Resources/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = OpenHealth;
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "OpenHealth reads the Apple Health data you allow so it can export files to destinations you choose. OpenHealth does not collect your data.";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UIRequiredDeviceCapabilities = "arm64 healthkit";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shersingh7.openhealth;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "OPENHEALTH_PERSONAL $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = PersonalRelease;
+		};
+		RELPROJ1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 		RELTGT01 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -683,7 +837,12 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = OpenHealth;
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "OpenHealth reads the Apple Health data you allow so it can export files to destinations you choose. OpenHealth does not collect your data.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UIRequiredDeviceCapabilities = "arm64 healthkit";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -702,20 +861,24 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		CFGLIST1 /* Build configuration list for PBXNativeTarget "OpenHealth" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				DBGTGT01 /* Debug */,
-				RELTGT01 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
 		CFGLIST0 /* Build configuration list for PBXProject "OpenHealth" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				DBGPROJ1 /* Debug */,
 				RELPROJ1 /* Release */,
+				DBGPERSP1 /* PersonalDebug */,
+				RELPERSP1 /* PersonalRelease */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CFGLIST1 /* Build configuration list for PBXNativeTarget "OpenHealth" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DBGTGT01 /* Debug */,
+				RELTGT01 /* Release */,
+				DBGPERST1 /* PersonalDebug */,
+				RELPERST1 /* PersonalRelease */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
