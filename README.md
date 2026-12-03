@@ -57,7 +57,7 @@ Workout **routes contain precise location** and default **off**. “All supporte
 |-------------|-------------|--------|
 | Local Files | Yes | Documents / Files app |
 | iCloud Drive | Yes (full scheme) | Requires a **paid** team, Apple Developer portal container **`iCloud.com.shersingh7.openhealth`**, matching entitlements, and an on-device iCloud Drive account. **Not** available on the Personal Team scheme |
-| REST API | Yes | HTTPS; bearer / API key via Keychain; credentialed redirects stay same-origin |
+| REST API | Yes | HTTPS (TLS 1.3+); bearer / API key via Keychain; all redirects stay on the configured HTTPS origin |
 | Google Drive / Dropbox / MQTT / HA / Calendar | No | Planned only; legacy entries migrate **disabled** with warnings |
 
 ---
