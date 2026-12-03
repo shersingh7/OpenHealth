@@ -79,7 +79,7 @@ Destination tokens live only in Keychain (`AfterFirstUnlockThisDeviceOnly`). Cod
 |------|--------|
 | Local Files | Implemented |
 | iCloud Drive | Implemented on the full scheme (requires iCloud capability + container `iCloud.com.shersingh7.openhealth` in the Apple Developer portal and on-device iCloud Drive). Unavailable on the Personal Team scheme |
-| REST API | Implemented (HTTPS; credentialed redirects stay same-origin) |
+| REST API | Implemented (HTTPS with TLS 1.3+; redirects stay on the configured HTTPS origin) |
 | Google Drive, Dropbox, MQTT, Home Assistant, Calendar | Planned only — not selectable for new configs; legacy entries migrate disabled |
 
 ## File protection

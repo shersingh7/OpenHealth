@@ -45,13 +45,22 @@ Planned destinations (Google Drive, Dropbox, MQTT, Home Assistant, Calendar) are
 
 ## Networking (REST)
 
-- HTTPS required in release builds.
-- Loopback HTTP only behind an explicit DEBUG allow-list.
+- HTTPS with TLS 1.3 or later is required for remote REST exports. A TLS 1.2-only endpoint must be upgraded or replaced.
+- Loopback HTTP remains behind the explicit DEBUG allow-list and is not suitable for real health data.
 - Ephemeral `URLSession` (no cookie/cache credential persistence).
-- HTTPS→HTTP redirects rejected.
-- When credentials are attached, **cross-host / cross-origin redirects are rejected**.
+- Redirects must stay on the configured HTTPS origin, even when the export has no authentication. Use the final endpoint URL if a service redirects to another host or port.
 - Custom headers and API-key header names share strict validation; reserved headers (`Host`, `Content-Length`, `Authorization`, `Content-Type`) cannot be overridden.
 - Logs never include Authorization headers, endpoints with credentials, response bodies, or health values. Generic errors use private/hashed privacy markers.
+
+On iOS 26 or later, Apple's TLS stack can negotiate the hybrid `X25519MLKEM768` key exchange when the server supports it. **TLS 1.3 alone does not guarantee hybrid key exchange.** The app uses the system defaults for key exchange and certificate validation; it does not require hybrid on every request.
+
+To check a server you control from a recent Mac on the same network, run the following against its actual HTTPS host and port. Use an origin with **no credentials, query, or health data**:
+
+```sh
+/usr/bin/nscurl --tls-diagnostics --head --ignore-location --max-time 12 'https://export.example.com/'
+```
+
+Look for TLS `0x0304` and `Negotiated TLS key exchange group (name): X25519MLKEM768`. A desktop probe checks the server path from that Mac, not the iPhone connection. Confirm the iPhone's negotiated group at your TLS terminator if hybrid is required, and enforce it there. If you cannot verify it, use Local Files rather than sending data that needs post-quantum protection.
 
 ## Logging
 

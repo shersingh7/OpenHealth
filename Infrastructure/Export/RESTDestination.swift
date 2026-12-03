@@ -17,6 +17,9 @@ struct RESTDestination: ExportDestinationClient {
             self.session = session
         } else {
             let config = URLSessionConfiguration.ephemeral
+            // TLS 1.3 is the floor. On current OSes, URLSession offers hybrid
+            // ML-KEM by default; the export server still has to negotiate it.
+            config.tlsMinimumSupportedProtocolVersion = .TLSv13
             config.timeoutIntervalForRequest = 60
             config.timeoutIntervalForResource = 300
             config.httpCookieAcceptPolicy = .never
@@ -52,12 +55,6 @@ struct RESTDestination: ExportDestinationClient {
 
         for (key, value) in customHeaders {
             urlRequest.setValue(value, forHTTPHeaderField: key)
-        }
-
-        if authMode != .none {
-            // Nonsecret marker consumed by RedirectPolicyDelegate. It ensures
-            // custom API-key header names still receive same-origin protection.
-            urlRequest.setValue("1", forHTTPHeaderField: "X-OpenHealth-Credentialed-Request")
         }
 
         switch authMode {

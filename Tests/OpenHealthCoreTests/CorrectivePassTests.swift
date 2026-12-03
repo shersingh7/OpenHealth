@@ -117,77 +117,36 @@ final class CorrectivePassTests: XCTestCase {
     func testRejectHTTPRedirect() {
         let original = URL(string: "https://api.example.com/export")!
         let redirect = URL(string: "http://api.example.com/export")!
-        XCTAssertFalse(
-            RedirectOriginPolicy.shouldAllowRedirect(
-                originalURL: original,
-                redirectURL: redirect,
-                credentialsAttached: false
-            )
-        )
+        XCTAssertFalse(RedirectOriginPolicy.shouldAllowRedirect(originalURL: original, redirectURL: redirect))
     }
 
-    func testAllowSameHostHTTPSRedirectWithoutCredentials() {
-        let original = URL(string: "https://api.example.com/v1")!
+    func testAllowSameOriginHTTPSRedirect() {
+        let original = URL(string: "https://API.example.com:443/v1")!
         let redirect = URL(string: "https://api.example.com/v2")!
-        XCTAssertTrue(
-            RedirectOriginPolicy.shouldAllowRedirect(
-                originalURL: original,
-                redirectURL: redirect,
-                credentialsAttached: false
-            )
-        )
+        XCTAssertTrue(RedirectOriginPolicy.shouldAllowRedirect(originalURL: original, redirectURL: redirect))
     }
 
-    func testRejectCrossHostRedirectWhenCredentialsAttached() {
+    func testRejectCrossHostRedirectEvenWithoutCredentials() {
         let original = URL(string: "https://api.example.com/export")!
-        let redirect = URL(string: "https://evil.example/export")!
-        XCTAssertFalse(
-            RedirectOriginPolicy.shouldAllowRedirect(
-                originalURL: original,
-                redirectURL: redirect,
-                credentialsAttached: true
-            )
-        )
-        XCTAssertTrue(
-            RedirectOriginPolicy.shouldAllowRedirect(
-                originalURL: original,
-                redirectURL: redirect,
-                credentialsAttached: false
-            )
-        )
+        let redirect = URL(string: "https://other.example/export")!
+        XCTAssertFalse(RedirectOriginPolicy.shouldAllowRedirect(originalURL: original, redirectURL: redirect))
     }
 
-    func testRejectCrossPortRedirectWhenCredentialsAttached() {
+    func testRejectCrossPortRedirect() {
         let original = URL(string: "https://api.example.com/export")!
         let redirect = URL(string: "https://api.example.com:8443/export")!
-        XCTAssertFalse(
-            RedirectOriginPolicy.shouldAllowRedirect(
-                originalURL: original,
-                redirectURL: redirect,
-                credentialsAttached: true
-            )
-        )
+        XCTAssertFalse(RedirectOriginPolicy.shouldAllowRedirect(originalURL: original, redirectURL: redirect))
     }
 
-    func testSameOriginIgnoresDefaultHTTPSPort() {
-        let a = URL(string: "https://api.example.com/a")!
-        let b = URL(string: "https://api.example.com:443/b")!
-        XCTAssertTrue(RedirectOriginPolicy.isSameOrigin(a, b))
+    func testRejectRedirectWithEmbeddedCredentials() {
+        let original = URL(string: "https://api.example.com/export")!
+        let redirect = URL(string: "https://user@api.example.com/export")!
+        XCTAssertFalse(RedirectOriginPolicy.shouldAllowRedirect(originalURL: original, redirectURL: redirect))
     }
 
-    func testRequestCarriesCredentialsDetectsAuthorization() {
-        var req = URLRequest(url: URL(string: "https://example.com")!)
-        XCTAssertFalse(RedirectOriginPolicy.requestCarriesCredentials(req))
-        req.setValue("Bearer token", forHTTPHeaderField: "Authorization")
-        XCTAssertTrue(RedirectOriginPolicy.requestCarriesCredentials(req))
-    }
-
-    func testCredentialMarkerProtectsArbitraryAPIKeyHeaderNames() {
-        var req = URLRequest(url: URL(string: "https://example.com")!)
-        req.setValue("secret", forHTTPHeaderField: "X-Custom")
-        XCTAssertFalse(RedirectOriginPolicy.requestCarriesCredentials(req))
-        req.setValue("1", forHTTPHeaderField: "X-OpenHealth-Credentialed-Request")
-        XCTAssertTrue(RedirectOriginPolicy.requestCarriesCredentials(req))
+    func testRejectRedirectWithoutOriginalOrigin() {
+        let redirect = URL(string: "https://api.example.com/export")!
+        XCTAssertFalse(RedirectOriginPolicy.shouldAllowRedirect(originalURL: nil, redirectURL: redirect))
     }
 
     // MARK: - Sensitive headers
